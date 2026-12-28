@@ -504,15 +504,65 @@ document.addEventListener("click", e => {
 })();
 </script>
 <!-- LAYAR PENUH selesai -->
-  <!-- BACKGROUND LOGIN mulai -->
+ <!-- WALLPAPER mulai -->
 <style>
-  body:has(#masuk:not([hidden])){
-    min-height:100vh;
-    background:url("bintang.jpg") center / cover no-repeat;
-  }
-  /* cahaya putih lembut biar tulisannya tetap kebaca */
-  #masuk{background:radial-gradient(closest-side, rgba(255,255,255,.95) 60%, transparent)}
+  #wp{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;gap:6px}
+  #wp button{border-radius:20px;box-shadow:0 2px 8px #0002}
+  body.ada-wp{min-height:100vh;background-size:cover;background-position:center;background-attachment:fixed}
+  body.ada-wp #masuk{background:radial-gradient(closest-side,rgba(255,255,255,.9) 60%,transparent)}
+  body.ada-wp .isi{background:rgba(255,255,255,.6)}
 </style>
-<!-- BACKGROUND LOGIN selesai -->
+<script>
+(function(){
+  var KUNCI = 'wallpaper-tracker';
+  var kotak = document.createElement('div');
+  kotak.id = 'wp';
+  kotak.innerHTML = '<button type="button" id="wp-ganti">🖼️ Wallpaper</button>'
+    + '<button type="button" id="wp-hapus" title="Kembali ke polos">↩️</button>'
+    + '<input type="file" accept="image/*" hidden>';
+  document.body.appendChild(kotak);
+  var pilihFoto = kotak.querySelector('input');
+
+  function pasang(gambar){
+    document.body.classList.toggle('ada-wp', !!gambar);
+    document.body.style.backgroundImage = gambar ? 'url("' + gambar + '")' : '';
+    document.getElementById('wp-hapus').hidden = !gambar;
+  }
+
+  document.getElementById('wp-ganti').onclick = function(){ pilihFoto.click(); };
+  document.getElementById('wp-hapus').onclick = function(){
+    try { localStorage.removeItem(KUNCI); } catch(e) {}
+    pasang(null);
+  };
+
+  pilihFoto.onchange = function(){
+    var file = pilihFoto.files[0];
+    if (!file) return;
+    var foto = new Image();
+    foto.onload = function(){
+      // dikecilin dulu biar muat disimpan
+      var skala = Math.min(1, 1600 / Math.max(foto.width, foto.height));
+      var kanvas = document.createElement('canvas');
+      kanvas.width = foto.width * skala;
+      kanvas.height = foto.height * skala;
+      var k = kanvas.getContext('2d');
+      k.fillStyle = '#fff';
+      k.fillRect(0, 0, kanvas.width, kanvas.height);
+      k.drawImage(foto, 0, 0, kanvas.width, kanvas.height);
+      var hasil = kanvas.toDataURL('image/jpeg', 0.82);
+      pasang(hasil);
+      try { localStorage.setItem(KUNCI, hasil); }
+      catch(e) { alert('Terpasang, tapi fotonya terlalu besar buat disimpan. Coba foto lain ya.'); }
+      URL.revokeObjectURL(foto.src);
+    };
+    foto.onerror = function(){ alert('Fotonya nggak bisa dibaca. Coba JPG atau PNG.'); };
+    foto.src = URL.createObjectURL(file);
+    pilihFoto.value = '';
+  };
+
+  try { pasang(localStorage.getItem(KUNCI)); } catch(e) { pasang(null); }
+})();
+</script>
+<!-- WALLPAPER selesai -->
 </body>
 </html>
