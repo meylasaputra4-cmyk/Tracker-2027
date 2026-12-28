@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracker 2027</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap">
+<style>
+/* ===== 🎨 BOLEH DIOTAK-ATIK: warna pastel ===== */
+:root{
+  --latar:#fff7fb; --kartu:#ffffff; --teks:#4a3f55; --pudar:#7d7089;
+  --utama:#f6b8d0; --teks-utama:#4a2338; --garis:#f0dbe8; --bahaya:#b4446a;
+  --pink:#ffe0ec; --ungu:#eadfff; --biru:#dcefff; --mint:#daf5e6; --kuning:#fff3c4; --peach:#ffe3d1;
+  --judul:'Fredoka',system-ui,sans-serif; --isi:'Nunito',system-ui,sans-serif; color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--latar);color:var(--teks);font:15px/1.5 var(--isi)}
+main{max-width:680px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--judul);margin:0;text-wrap:balance}
+h1{font-size:30px;color:#a83e6c} h2{font-size:19px}
+.pudar{color:var(--pudar);margin:0}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--garis);background:var(--kartu);padding:8px 12px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--utama);outline-offset:2px}
+.aktif,.simpan{background:var(--utama);border-color:var(--utama);color:var(--teks-utama);font-weight:700}
+section{display:grid;gap:12px}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:14px;display:grid;gap:8px;min-width:0}
+form{display:flex;flex-wrap:wrap;gap:8px}
+form input,form textarea{flex:1 1 140px;min-width:0}
+.baris{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.baris>span{min-width:0;overflow-wrap:anywhere}
+.kartu:nth-of-type(6n+1){background:var(--pink)}
+.kartu:nth-of-type(6n+2){background:var(--ungu)}
+.kartu:nth-of-type(6n+3){background:var(--biru)}
+.kartu:nth-of-type(6n+4){background:var(--mint)}
+.kartu:nth-of-type(6n+5){background:var(--kuning)}
+.kartu:nth-of-type(6n){background:var(--peach)}
+.pilihan{display:flex;flex-wrap:wrap;gap:6px}
+.pilihan button.on{border:2px solid var(--teks);font-weight:700}
+.kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.kal button{padding:4px 0;min-height:58px;font-size:13px;line-height:1.3}
+.kal button.pilih{border:2px solid var(--teks)}
+.grafik{display:flex;align-items:flex-end;gap:4px;height:150px}
+.grafik div{flex:1;min-width:0;text-align:center;font-size:11px}
+.grafik i{display:block;border-radius:6px 6px 0 0;background:#c9b6f5}
+.grafik i.kurang{background:#f6a9bd}
+.stiker{font-size:26px;text-align:center}
+.hapus{border:0;background:none;color:var(--bahaya);padding:4px 8px}
+.minggu{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.minggu button{padding:6px 0;text-align:center;font-size:12px}
+.bar{height:10px;background:var(--lembut);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--utama)}
+.angka{font:600 24px var(--judul);font-variant-numeric:tabular-nums}
+.selesai{text-decoration:line-through;color:var(--pudar)}
+</style>
+
+</head>
+<body>
+<main id="masuk" hidden>
+  <h1>🌷 Tracker 2027</h1>
+  <form id="form-masuk">
+    <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+    <input id="sandi" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="simpan">Masuk</button>
+  </form>
+  <p class="pudar" id="pesan" role="status"></p>
+</main>
+
+<main id="aplikasi" hidden>
+  <h1 id="judul"></h1>
+  <p class="pudar" id="sapaan"></p>
+  <p class="pudar" id="status" role="status">Memuat data…</p>
+  <nav id="menu"></nav>
+  <p><button type="button" id="keluar">Keluar</button></p>
+
+  <div class="baris" id="pilih-hari"><button type="button" data-aksi="hari" data-n="-1" aria-label="Hari sebelumnya">‹</button><input type="date" id="hari" aria-label="Pilih tanggal"><button type="button" data-aksi="hari" data-n="1" aria-label="Hari berikutnya">›</button></div>
+  <section id="beranda"></section>
+
+  <section id="harian" hidden>
+    <div id="pilihan-harian" style="display:grid;gap:12px"></div>
+    <div class="kartu"><h2>😴 Jam tidur</h2><p class="pudar">Isi tidur semalam, di tanggal kamu bangun.</p>
+      <form data-hari="tidur"><label>Tidur <input type="time" name="tidur" required></label><label>Bangun <input type="time" name="bangun" required></label><button class="simpan">Simpan</button></form></div>
+    <div class="kartu"><h2>🏃‍♀️ Olahraga</h2><p class="pudar">Minimal 30 menit, lebih boleh banget.</p>
+      <form data-hari="olahraga"><input type="number" name="menit" min="0" max="600" placeholder="Berapa menit?" required><button class="simpan">Simpan</button></form></div>
+    <div class="kartu"><div class="stiker">🎀 🌸 ⭐ 🧸 🌈</div><h2>Word for today</h2>
+      <form data-hari="kata"><textarea name="kata" rows="3" placeholder="Kata-kata buat hari ini…"></textarea><button class="simpan">Simpan</button></form></div>
+  </section>
+
+  <section id="kalender" hidden></section>
+
+  <section id="majelis" hidden>
+    <form data-jenis="majelis"><input type="date" name="tanggal" aria-label="Tanggal majelis" required><input name="nama" placeholder="Tema kajian" required><input name="guru" placeholder="Nama guru"><textarea name="isi" rows="5" placeholder="Apa yang diterangkan guru hari ini? ✍️" required></textarea><textarea name="amal" rows="2" placeholder="Yang mau aku amalkan"></textarea><button class="simpan">Simpan catatan</button></form>
+    <div class="daftar"></div>
+  </section>
+
+  <section id="habit" hidden>
+    <form data-jenis="habit"><input id="h-nama" name="nama" placeholder="Habit baru, mis. minum air" required><button class="simpan">Tambah</button></form>
+    <div class="baris"><button type="button" data-aksi="minggu" data-n="-1">‹ Minggu lalu</button><button type="button" data-aksi="minggu" data-n="1">Minggu depan ›</button></div>
+    <div class="daftar"></div>
+  </section>
+
+  <section id="uang" hidden>
+    <form data-jenis="uang">
+      <select id="u-tipe" name="tipe"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option><option value="tabung">Nabung</option></select>
+      <input id="u-nama" name="nama" placeholder="Keterangan" required>
+      <input id="u-jumlah" name="jumlah" type="number" min="1" inputmode="numeric" placeholder="Jumlah (Rp)" required>
+      <input id="u-tanggal" name="tanggal" type="date" aria-label="Tanggal" required>
+      <button class="simpan">Catat</button>
+    </form>
+    <div class="daftar"></div>
+  </section>
+
+  <section id="goals" hidden>
+    <form data-jenis="goal"><input id="g-nama" name="nama" placeholder="Goal 2027, mis. baca 12 buku" required><input id="g-target" name="target" type="number" min="1" placeholder="Target, mis. 12" required><button class="simpan">Tambah</button></form>
+    <div class="daftar"></div>
+  </section>
+
+  <section id="jadwal" hidden>
+    <form data-jenis="jadwal"><input id="j-nama" name="nama" placeholder="Agenda atau to-do" required><input id="j-tanggal" name="tanggal" type="date" aria-label="Tanggal" required><button class="simpan">Tambah</button></form>
+    <div class="daftar"></div>
+  </section>
+
+  <section id="catatan" hidden>
+    <form data-jenis="catatan"><textarea id="c-nama" name="nama" rows="3" placeholder="Tulis apa aja: ide, wishlist, daftar film…" required></textarea><button class="simpan">Simpan</button></form>
+    <div class="daftar"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+/* ===== 🔑 ISI DENGAN PUNYA KAMU (dari Supabase) ===== */
+const SUPABASE_URL = "https://tloojrpwndkdkhlscncb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_niuwahyFoZ1-8RM71kaXuw_ZhyfFpP3";   // yang publishable, JANGAN yang secret
+
+/* ===== ✏️ BOLEH DIOTAK-ATIK: tulisan dan target ===== */
+const JUDUL = "Tracker 2027";
+const SAPAAN = "Pelan-pelan aja, yang penting jalan.";
+const TARGET_TABUNGAN = 10000000;   // angka tanpa titik
+
+/* ===== Mesin web (nanti kita pelajari bareng) ===== */
+const MENU = {beranda:"🏠 Dashboard", harian:"📝 Harian", kalender:"📅 Kalender", majelis:"🕌 Majelis", habit:"🌱 Habit", uang:"💰 Keuangan", goals:"🎯 Goals", jadwal:"⏰ Jadwal", catatan:"📒 Catatan"};
+
+/* ===== 🎨 BOLEH DIOTAK-ATIK: mood, cuaca, challenge ===== */
+const MOOD = [["amazing","🤩","Amazing day","#ffd1e8"],["happy","🥰","Really happy","#fff0a8"],["normal","🙂","Normal day","#d8f3dc"],["tired","🥱","Tired day","#d9d4f7"],["sad","😢","Sad day","#c4e2ff"],["angry","😠","Angry day","#ffb8b8"],["stress","😵‍💫","Stressed out","#ffd3b0"]];
+const CUACA = [["hujan","🌧️","Hujan"],["berawan","☁️","Berawan"],["panas","☀️","Panas"],["hujanpanas","🌦️","Hujan panas"],["petir","🌩️","Petir"],["hujanpetir","⛈️","Hujan petir"]];
+// [kode, nama, hari (0=Minggu ... 6=Sabtu, kosong=tiap hari), libur saat haid]
+const IBADAH = [["duha","Sholat Duha",null,true],["tahajud","Sholat Tahajud",null,true],["witir","Sholat Witir",null,true],["hajat","Sholat Hajat",null,true],["qiyam","Qiyamul Lail",null,true],["mulk","Al-Mulk",null,false],["waqiah","Al-Waqiah",null,false],["kahfi","Al-Kahfi (Jumat)",[5],false],["puasa","Puasa Senin Kamis",[1,4],true],["majelisnya","Majelis mingguan",null,false]];
+let data = [];          // semua isian kamu
+let geser = 0;          // 0 = minggu ini
+
+const $ = s => document.querySelector(s);
+const aman = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rupiah = n => "Rp" + Number(n).toLocaleString("id-ID");
+const iso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const tgl = s => new Date(s + "T00:00").toLocaleDateString("id-ID", {day:"numeric", month:"short", year:"numeric"});
+const jenis = j => data.filter(x => x.jenis === j);
+const kosong = t => `<p class="pudar">${t}</p>`;
+const hapus = id => `<button type="button" class="hapus" data-aksi="hapus" data-id="${aman(id)}">Hapus</button>`;
+const bar = p => `<div class="bar"><i style="width:${Math.min(100, Math.max(0, p))}%"></i></div>`;
+
+function hariMingguIni(){
+  const s = new Date();
+  s.setDate(s.getDate() - (s.getDay()+6)%7 + geser*7);
+  return Array.from({length:7}, (_, i) => { const d = new Date(s); d.setDate(s.getDate()+i); return d; });
+}
+const totalUang = (tipe, bulan) => jenis("uang").filter(x => x.tipe === tipe && (!bulan || x.tanggal.startsWith(bulan))).reduce((a, x) => a + Number(x.jumlah), 0);
+
+let pilih = iso(new Date());          // tanggal yang lagi dibuka
+let bulanKal = 0;                     // 0 = Januari 2027
+
+const hariData = t => data.find(x => x.id === "hari-" + t) || {id:"hari-"+t, jenis:"hari", tanggal:t};
+const ubah = isi => simpan({...hariData(pilih), ...isi});
+const geserTgl = (t, n) => { const d = new Date(t+"T00:00"); d.setDate(d.getDate()+n); return iso(d); };
+function lamaTidur(h){
+  if (!h.tidur || !h.bangun) return null;
+  const menit = x => Number(x.slice(0,2))*60 + Number(x.slice(3));
+  return ((menit(h.bangun) - menit(h.tidur) + 1440) % 1440) / 60;
+}
+const begadang = h => h.tidur >= "23:00" || h.tidur < "05:00";
+const jam = n => Math.floor(n) + "j " + Math.round(n%1*60) + "m";
+function daftarIbadah(h){
+  const hr = new Date(h.tanggal+"T00:00").getDay();
+  return IBADAH.filter(([k,n,hari,libur]) => (!hari || hari.includes(hr)) && !(h.haid && libur) && k !== "majelisnya");
+}
+function infoHaid(){
+  const hari = jenis("hari").filter(h => h.haid).map(h => h.tanggal).sort();
+  const awal = hari.filter(t => !hari.includes(geserTgl(t,-1)) && !hari.includes(geserTgl(t,-2)));
+  if (!awal.length) return "Belum ada catatan haid.";
+  const terakhir = awal[awal.length-1];
+  if (awal.length < 2) return "Haid terakhir mulai " + tgl(terakhir) + ". Perkiraan muncul setelah ada 2 siklus.";
+  const jarak = awal.slice(1).map((t,i) => (new Date(t) - new Date(awal[i])) / 864e5);
+  const rata = Math.round(jarak.reduce((a,b) => a+b) / jarak.length);
+  return "Haid terakhir mulai " + tgl(terakhir) + ". Siklus rata-rata " + rata + " hari, perkiraan berikutnya " + tgl(geserTgl(terakhir, rata)) + ".";
+}
+const tombol = (aksi, nilai, teks, on, warna) => `<button type="button" data-aksi="${aksi}" data-v="${nilai}" class="${on?"on":""}" aria-pressed="${!!on}" ${warna?`style="background:${warna}"`:""}>${teks}</button>`;
+
+function gambarHarian(){
+  const h = hariData(pilih), cek = h.ibadah || {}, air = h.air || 0;
+  $("#pilihan-harian").innerHTML = `
+    <div class="kartu"><h2>💗 Mood hari ini</h2><div class="pilihan">${MOOD.map(([k,e,n,w]) => tombol("mood",k,e+" "+n,h.mood===k,w)).join("")}</div></div>
+    <div class="kartu"><h2>🌤️ Cuaca</h2><div class="pilihan">${CUACA.map(([k,e,n]) => tombol("cuaca",k,e+" "+n,h.cuaca===k)).join("")}</div></div>
+    <div class="kartu"><h2>🩸 Haid</h2><div class="pilihan">${tombol("haid","1",h.haid?"✓ Lagi haid":"Tandai lagi haid",h.haid)}</div><p class="pudar">${infoHaid()}</p></div>
+    <div class="kartu"><h2>🤲 Challenge ibadah</h2>${h.haid?'<p class="pudar">Lagi haid, sholat dan puasa diliburkan dulu.</p>':""}<div class="pilihan">${daftarIbadah(h).map(([k,n]) => tombol("ibadah",k,(cek[k]?"✅ ":"⬜ ")+n,cek[k])).join("")}</div></div>
+    <div class="kartu"><h2>💧 Minum air</h2><div class="pilihan">${[1,2,3,4,5,6,7,8].map(i => tombol("air",i,i<=air?"🥛":"▫️ "+i,false)).join("")}</div><p class="pudar">${air} dari 8 gelas</p></div>`;
+}
+// isi kotak formulir, hanya saat ganti tanggal atau data baru dimuat
+function isiForm(){
+  const h = hariData(pilih);
+  $("#hari").value = pilih;
+  for (const n of ["tidur","bangun","menit","kata"]) $(`#harian [name="${n}"]`).value = h[n] ?? "";
+}
+
+function gambarKalender(){
+  const awal = new Date(2027, bulanKal, 1), jumlah = new Date(2027, bulanKal+1, 0).getDate();
+  let kotak = ["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(x => `<b>${x}</b>`).join("") + "<span></span>".repeat((awal.getDay()+6)%7);
+  for (let i = 1; i <= jumlah; i++){
+    const t = iso(new Date(2027, bulanKal, i)), h = hariData(t);
+    const m = MOOD.find(x => x[0] === h.mood), c = CUACA.find(x => x[0] === h.cuaca);
+    kotak += `<button type="button" data-aksi="buka-hari" data-v="${t}" class="${t===pilih?"pilih":""}" ${m?`style="background:${m[3]}"`:""}>${i}<br>${m?m[1]:""}${c?c[1]:""}${h.haid?"🩸":""}</button>`;
+  }
+  $("#kalender").innerHTML = `<div class="baris"><button type="button" data-aksi="bulan" data-n="-1">‹</button><h2>🌸 ${awal.toLocaleDateString("id-ID",{month:"long",year:"numeric"})}</h2><button type="button" data-aksi="bulan" data-n="1">›</button></div><div class="kal" style="padding:8px;border-radius:14px;background:var(--${["pink","ungu","biru","mint","kuning","peach"][bulanKal%6]})">${kotak}</div><p class="pudar">Klik tanggal untuk mengisi. Warna mengikuti mood.</p>`;
+}
+
+function gambarDashboard(){
+  const h = hariData(pilih), m = MOOD.find(x => x[0]===h.mood), c = CUACA.find(x => x[0]===h.cuaca);
+  const list = daftarIbadah(h), beres = list.filter(([k]) => h.ibadah?.[k]).length, tidur = lamaTidur(h);
+  const minggu = Array.from({length:7}, (_,i) => geserTgl(pilih, i-6));
+  const ngaji = jenis("majelis").some(x => minggu.includes(x.tanggal));
+  const agenda = jenis("jadwal").filter(x => !x.beres).sort((a,b) => a.tanggal.localeCompare(b.tanggal)).slice(0,3);
+  const tabungan = totalUang("tabung");
+  $("#beranda").innerHTML = `
+    <div class="kartu"><h2>📋 Laporan ${tgl(pilih)}</h2>
+      <div class="baris"><span>Mood</span><b>${m?m[1]+" "+m[2]:"belum diisi"}</b></div>
+      <div class="baris"><span>Cuaca</span><b>${c?c[1]+" "+c[2]:"belum diisi"}</b></div>
+      <div class="baris"><span>Ibadah</span><b>${beres} / ${list.length}</b></div>${bar(beres/list.length*100)}
+      <div class="baris"><span>Minum</span><b>${h.air||0} / 8 gelas</b></div>
+      <div class="baris"><span>Olahraga</span><b>${Number(h.menit)||0} menit ${h.menit>=30?"✅":"(belum 30)"}</b></div>
+      <div class="baris"><span>Tidur</span><b>${tidur===null?"belum diisi":jam(tidur)+(begadang(h)?" 🦉 begadang":" ✨")}</b></div>
+      <div class="baris"><span>Majelis 7 hari ini</span><b>${ngaji?"✅ ada catatan":"belum ada"}</b></div></div>
+    ${h.kata?`<div class="kartu"><div class="stiker">🎀 🌸 ⭐</div><p style="margin:0;text-align:center;white-space:pre-wrap">${aman(h.kata)}</p></div>`:""}
+    <div class="kartu"><h2>😴 Grafik tidur 7 hari</h2><div class="grafik">${minggu.map(t => { const n = lamaTidur(hariData(t)); return `<div>${n===null?"-":n.toFixed(1)}<i class="${begadang(hariData(t))?"kurang":""}" style="height:${n===null?0:Math.min(n,12)*9}px"></i>${Number(t.slice(8))}</div>`; }).join("")}</div><p class="pudar">Angka dalam jam. Batang pink artinya tidur jam 23.00 atau lebih malam.</p></div>
+    <div class="kartu"><h2>⏰ Agenda terdekat</h2>${agenda.map(x => `<div class="baris"><span>${aman(x.nama)}</span><span class="pudar">${tgl(x.tanggal)}</span></div>`).join("") || kosong("Belum ada agenda.")}</div>
+    <div class="kartu"><h2>🐷 Tabungan</h2><span class="angka">${rupiah(tabungan)}</span>${bar(tabungan/TARGET_TABUNGAN*100)}<p class="pudar">Target ${rupiah(TARGET_TABUNGAN)}</p></div>`;
+}
+
+function gambar(){
+  gambarDashboard(); gambarHarian(); gambarKalender();
+  $("#majelis .daftar").innerHTML = `<section>` + (jenis("majelis").sort((a,b) => b.tanggal.localeCompare(a.tanggal)).map(x => `<div class="kartu"><h2>📖 ${aman(x.nama)}</h2><p class="pudar">${tgl(x.tanggal)}${x.guru?", "+aman(x.guru):""}</p><div style="white-space:pre-wrap;overflow-wrap:anywhere">${aman(x.isi)}</div>${x.amal?`<div style="white-space:pre-wrap"><b>💡 Mau diamalkan:</b> ${aman(x.amal)}</div>`:""}<div>${hapus(x.id)}</div></div>`).join("") || kosong("Belum ada catatan majelis.")) + `</section>`;
+  const hariIni = iso(new Date()), bulan = hariIni.slice(0,7);
+  const tabungan = totalUang("tabung");
+  const habit = jenis("habit");
+  const agenda = jenis("jadwal").sort((a,b) => a.tanggal.localeCompare(b.tanggal));
+  const belum = agenda.filter(x => !x.beres);
+
+  const hari = hariMingguIni();
+  $("#habit .daftar").innerHTML = `<section><p class="pudar">${tgl(iso(hari[0]))} sampai ${tgl(iso(hari[6]))}</p>` + (habit.map(h => `
+    <div class="kartu"><div class="baris"><span><b>${aman(h.nama)}</b></span>${hapus(h.id)}</div>
+    <div class="minggu">${hari.map(d => { const on = (h.centang||[]).includes(iso(d));
+      return `<button type="button" class="${on?"aktif":""}" aria-pressed="${on}" data-aksi="centang" data-id="${aman(h.id)}" data-tgl="${iso(d)}">${d.toLocaleDateString("id-ID",{weekday:"short"})}<br>${d.getDate()}</button>`; }).join("")}</div></div>`).join("") || kosong("Belum ada habit. Tambah satu yang paling gampang dulu.")) + `</section>`;
+
+  $("#uang .daftar").innerHTML = `<section><div class="kartu"><h2>Bulan ini</h2>
+      <div class="baris"><span>Pemasukan</span><b>${rupiah(totalUang("masuk",bulan))}</b></div>
+      <div class="baris"><span>Pengeluaran</span><b>${rupiah(totalUang("keluar",bulan))}</b></div>
+      <div class="baris"><span>Nabung</span><b>${rupiah(totalUang("tabung",bulan))}</b></div></div>` +
+    (jenis("uang").sort((a,b) => b.tanggal.localeCompare(a.tanggal)).map(x => `<div class="kartu"><div class="baris"><span><b>${aman(x.nama)}</b><br><span class="pudar">${tgl(x.tanggal)}, ${x.tipe==="masuk"?"pemasukan":x.tipe==="tabung"?"nabung":"pengeluaran"}</span></span><b>${rupiah(x.jumlah)}</b>${hapus(x.id)}</div></div>`).join("") || kosong("Belum ada catatan uang.")) + `</section>`;
+
+  $("#goals .daftar").innerHTML = `<section>` + (jenis("goal").map(g => `<div class="kartu"><div class="baris"><span><b>${aman(g.nama)}</b></span>${hapus(g.id)}</div>${bar(g.progres/g.target*100)}
+    <div class="baris"><button type="button" data-aksi="progres" data-n="-1" data-id="${aman(g.id)}">−1</button><span>${Number(g.progres)} dari ${Number(g.target)}</span><button type="button" data-aksi="progres" data-n="1" data-id="${aman(g.id)}">+1</button></div></div>`).join("") || kosong("Belum ada goal. Apa satu hal yang pengen kamu capai di 2027?")) + `</section>`;
+
+  $("#jadwal .daftar").innerHTML = `<section>` + (agenda.map(x => `<div class="kartu"><div class="baris"><button type="button" data-aksi="beres" data-id="${aman(x.id)}" aria-pressed="${!!x.beres}">${x.beres?"✓ Beres":"Tandai beres"}</button><span class="${x.beres?"selesai":""}">${aman(x.nama)}<br><span class="pudar">${tgl(x.tanggal)}</span></span>${hapus(x.id)}</div></div>`).join("") || kosong("Belum ada agenda.")) + `</section>`;
+
+  $("#catatan .daftar").innerHTML = `<section>` + (jenis("catatan").map(c => `<div class="kartu"><span style="white-space:pre-wrap;overflow-wrap:anywhere">${aman(c.nama)}</span><div>${hapus(c.id)}</div></div>`).join("") || kosong("Belum ada catatan.")) + `</section>`;
+}
+
+let sb = null;   // sambungan ke Supabase
+
+function gagal(e){ $("#status").hidden = false; $("#status").textContent = "Gagal: " + e.message; }
+async function muat(){
+  await antre;
+  const {data: baris, error} = await sb.from("items").select("id, isi");
+  if (error) return gagal(error);
+  data = baris.map(r => ({...r.isi, id: r.id}));
+  $("#status").hidden = true; gambar(); isiForm();
+}
+let antre = Promise.resolve();
+function kirim(tugas){
+  antre = antre.then(tugas).then(({error}) => { if (error) gagal(error); }).catch(gagal);
+}
+function simpan(item){
+  const i = data.findIndex(x => x.id === item.id); i < 0 ? data.push(item) : data[i] = item;
+  gambar();
+  const {id, ...isi} = item;
+  kirim(() => sb.from("items").upsert({id, isi}));
+}
+function buang(id){
+  data = data.filter(x => x.id !== id); gambar();
+  kirim(() => sb.from("items").delete().eq("id", id));
+}
+
+function buka(nama){
+  for (const k in MENU) $("#"+k).hidden = k !== nama;
+  $("#pilih-hari").hidden = !["beranda","harian"].includes(nama);
+  document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("aktif", b.dataset.ke === nama));
+}
+
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "form-masuk") return login();
+  const f = e.target, isi = Object.fromEntries(new FormData(f));
+  if (f.dataset.hari) {
+    ubah(isi);
+    const b = f.querySelector("button"); b.textContent = "Tersimpan ✓"; setTimeout(() => b.textContent = "Simpan", 1500);
+    return;
+  }
+  const item = {id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), jenis: f.dataset.jenis, ...isi};
+  if (item.jenis === "habit") item.centang = [];
+  if (item.jenis === "goal") item.progres = 0;
+  simpan(item);
+  f.reset(); isiTanggal();
+});
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.ke) return buka(b.dataset.ke);
+  const {aksi, id, n, tgl: t} = b.dataset;
+  if (aksi === "minggu") { geser += Number(n); return gambar(); }
+  const v = b.dataset.v, h = hariData(pilih);
+  if (aksi === "hari") { pilih = geserTgl(pilih, Number(n)); isiForm(); return gambar(); }
+  if (aksi === "bulan") { bulanKal = Math.min(11, Math.max(0, bulanKal + Number(n))); return gambar(); }
+  if (aksi === "buka-hari") { pilih = v; isiForm(); gambar(); return buka("harian"); }
+  if (aksi === "mood" || aksi === "cuaca") return ubah({[aksi]: v});
+  if (aksi === "haid") return ubah({haid: !h.haid});
+  if (aksi === "air") return ubah({air: h.air === Number(v) ? Number(v)-1 : Number(v)});
+  if (aksi === "ibadah") return ubah({ibadah: {...h.ibadah, [v]: !h.ibadah?.[v]}});
+  const x = data.find(d => d.id === id); if (!x) return;
+  if (aksi === "hapus") {   // tekan dua kali supaya nggak kehapus tanpa sengaja
+    if (b.dataset.yakin) return buang(id);
+    b.dataset.yakin = "1"; b.textContent = "Yakin hapus?"; return;
+  }
+  if (aksi === "centang") { const c = x.centang || []; simpan({...x, centang: c.includes(t) ? c.filter(v => v !== t) : [...c, t]}); }
+  if (aksi === "progres") simpan({...x, progres: Math.max(0, Number(x.progres) + Number(n))});
+  if (aksi === "beres") simpan({...x, beres: !x.beres});
+});
+
+async function login(){
+  if (!sb) return;
+  $("#pesan").textContent = "Sebentar…";
+  const {error} = await sb.auth.signInWithPassword({email: $("#email").value, password: $("#sandi").value});
+  $("#pesan").textContent = error ? "Gagal masuk: " + error.message : "";
+  if (!error) $("#sandi").value = "";
+}
+function isiTanggal(){ document.querySelectorAll('form input[type="date"]').forEach(i => i.value = iso(new Date())); }
+
+function mulai(){
+  $("#judul").textContent = JUDUL;
+  $("#sapaan").textContent = SAPAAN;
+  $("#menu").innerHTML = Object.entries(MENU).map(([k,v]) => `<button type="button" data-ke="${k}">${v}</button>`).join("");
+  buka("beranda"); isiTanggal(); isiForm(); gambar();
+  $("#hari").addEventListener("change", e => { if (e.target.value) { pilih = e.target.value; isiForm(); gambar(); } });
+
+  if (!window.supabase) {
+    $("#masuk").hidden = false; $("#pesan").textContent = "Library Supabase gagal dimuat. Cek internet atau matikan ad blocker, lalu refresh."; return;
+  }
+  if (!SUPABASE_URL.startsWith("https://")) {
+    $("#masuk").hidden = false; $("#pesan").textContent = "Supabase belum disambungkan. Isi URL dan key di file ini."; return;
+  }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  sb.auth.onAuthStateChange((_, sesi) => {
+    $("#masuk").hidden = !!sesi; $("#aplikasi").hidden = !sesi;
+    if (sesi) setTimeout(muat, 0); else { data = []; gambar(); }
+  });
+  $("#keluar").onclick = () => sb.auth.signOut();
+  // ambil data terbaru tiap kamu balik ke tab ini
+  document.addEventListener("visibilitychange", async () => {
+    if (!document.hidden && (await sb.auth.getSession()).data.session) muat();
+  });
+}
+mulai();
+</script>
+</body>
+</html>
