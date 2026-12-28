@@ -473,5 +473,36 @@ document.addEventListener("click", e => {
   if (b.dataset.tutup) $("#rekap").close();
 });
 </script>
+<!-- LAYAR PENUH mulai -->
+<style>
+  :root{--lembut:#f3e3ee}
+  #aplikasi{max-width:none;width:100%;margin:0;padding:0;min-height:100vh;grid-template-columns:220px minmax(0,1fr);gap:0}
+  .samping{top:0;align-self:start;height:100vh;height:100dvh;overflow-y:auto;align-content:start;border-radius:0;padding:14px 10px}
+  .isi{padding:14px 24px 48px}
+  #akun{justify-self:end;background:var(--kartu);border:1px solid var(--garis);border-radius:20px;padding:6px 14px;font-weight:700;overflow-wrap:anywhere}
+
+  /* layar lebar: dashboard jadi 2 kolom */
+  @media (min-width:900px){
+    #beranda:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  }
+  /* HP: menu kiri tetap ramping */
+  @media (max-width:560px){
+    #aplikasi{grid-template-columns:56px minmax(0,1fr)}
+    .samping{padding:6px 4px}
+    .isi{padding:10px 8px 40px}
+    #akun{font-size:12px}
+  }
+</style>
+<script>
+(function(){
+  var akun = document.createElement('div');
+  akun.id = 'akun';
+  document.querySelector('.isi').prepend(akun);
+  if (sb) sb.auth.onAuthStateChange(function(_, sesi){
+    akun.textContent = sesi ? '👤 ' + sesi.user.email : '';
+  });
+})();
+</script>
+<!-- LAYAR PENUH selesai -->
 </body>
 </html>
