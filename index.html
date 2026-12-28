@@ -563,6 +563,47 @@ document.addEventListener("click", e => {
   try { pasang(localStorage.getItem(KUNCI)); } catch(e) { pasang(null); }
 })();
 </script>
-<!-- WALLPAPER selesai -->
+<!-- WALLPAPER selesai --
+<!-- DASHBOARD CANTIK mulai -->
+<style>
+  /* judul di kiri, akun di kanan */
+  #kepala{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px}
+
+  /* tanggal pindah ke kanan */
+  #pilih-hari{justify-content:flex-end}
+
+  /* latar tembus pandang sampai bawah */
+  .isi{align-self:stretch}
+
+  /* kotak warna-warni di Laporan */
+  #beranda .kartu:first-child>.baris{padding:8px 12px;border-radius:12px;border:2px dashed #fff}
+  #beranda .kartu:first-child>div:nth-of-type(2){background:#fff0b8}
+  #beranda .kartu:first-child>div:nth-of-type(3){background:#d6ecff}
+  #beranda .kartu:first-child>div:nth-of-type(4){background:#e6dcff}
+  #beranda .kartu:first-child>div:nth-of-type(6){background:#d3f3e4}
+  #beranda .kartu:first-child>div:nth-of-type(7){background:#ffe0cc}
+  #beranda .kartu:first-child>div:nth-of-type(8){background:#dfe3ff}
+  #beranda .kartu:first-child>div:nth-of-type(9){background:#fff}
+  #beranda .bar{background:#fff}
+</style>
+<script>
+(function(){
+  var judul = document.getElementById('judul');
+  var sapaan = document.getElementById('sapaan');
+  var akun = document.getElementById('akun');
+
+  var kepala = document.createElement('div');
+  kepala.id = 'kepala';
+  var kiri = document.createElement('div');
+  kiri.append(judul, sapaan);
+  kepala.append(kiri);
+  if (akun) kepala.append(akun);
+  document.querySelector('.isi').prepend(kepala);
+
+  // ✏️ boleh kamu ganti kalimatnya
+  sapaan.textContent = 'Have a great day! ✨';
+})();
+</script>
+<!-- DASHBOARD CANTIK selesai -->
 </body>
 </html>
