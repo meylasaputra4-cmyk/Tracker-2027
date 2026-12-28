@@ -413,5 +413,65 @@ function mulai(){
 }
 mulai();
 </script>
+<!-- ===== REKAP ===== -->
+<style>
+#harian .kartu{position:relative}
+#harian .kartu>h2{padding-right:90px}
+.tombol-rekap{position:absolute;top:10px;right:10px;font-size:13px;padding:4px 10px}
+#rekap{width:min(92vw,520px);max-height:85vh;border:0;border-radius:18px;padding:16px;background:var(--latar);color:var(--teks)}
+#rekap::backdrop{background:rgba(74,63,85,.45)}
+#rekap .baris{margin:8px 0;align-items:flex-start}
+</style>
+<dialog id="rekap"></dialog>
+<script>
+const nama = (daftar, k) => { const x = daftar.find(d => d[0] === k); return x ? x[1]+" "+x[2] : null; };
+const REKAP = {
+  "Mood":      ["Mood",     h => nama(MOOD, h.mood)],
+  "Cuaca":     ["Cuaca",    h => nama(CUACA, h.cuaca)],
+  "Haid":      ["Haid",     h => h.haid ? "🩸 Haid" : null],
+  "Challenge": ["Ibadah",   h => IBADAH.filter(i => h.ibadah?.[i[0]]).map(i => i[1]).join(", ") || null],
+  "Minum":     ["Minum",    h => h.air ? h.air + " gelas" : null],
+  "Jam tidur": ["Tidur",    h => lamaTidur(h) === null ? null : h.tidur+" sampai "+h.bangun+" ("+jam(lamaTidur(h))+")"],
+  "Olahraga":  ["Olahraga", h => h.menit ? h.menit + " menit" : null],
+  "Word":      ["Word for today", h => h.kata || null]
+};
+let kunciRekap, rentang = "bulan";
+
+function bukaRekap(){
+  const [judul, ambil] = REKAP[kunciRekap];
+  const senin = geserTgl(pilih, -((new Date(pilih+"T00:00").getDay()+6)%7));
+  const cocok = t => rentang === "minggu" ? t >= senin && t <= geserTgl(senin, 6) : t.startsWith(pilih.slice(0, rentang === "bulan" ? 7 : 4));
+  const isi = jenis("hari").filter(h => cocok(h.tanggal) && ambil(h)).sort((a,b) => a.tanggal.localeCompare(b.tanggal));
+  let ringkas = "";
+  if (["Mood","Cuaca"].includes(judul)) {
+    const hitung = {}; isi.forEach(h => hitung[ambil(h)] = (hitung[ambil(h)]||0) + 1);
+    ringkas = Object.entries(hitung).sort((a,b) => b[1]-a[1]).map(([k,n]) => `<div class="baris"><span>${k}</span><b>${n} hari</b></div>`).join("") + "<hr>";
+  }
+  $("#rekap").innerHTML = `<h2>Rekap ${judul}</h2>
+    <div class="pilihan">${[["minggu","Minggu ini"],["bulan","Bulan ini"],["tahun","Setahun"]].map(([k,n]) => `<button type="button" data-rentang="${k}" class="${k===rentang?"aktif":""}">${n}</button>`).join("")}<button type="button" data-tutup="1">✕ Tutup</button></div>
+    <p class="pudar">${isi.length} hari terisi</p>${ringkas}
+    ${isi.map(h => `<div class="baris"><span class="pudar">${tgl(h.tanggal)}</span><span style="text-align:right;white-space:pre-wrap">${aman(ambil(h))}</span></div>`).join("") || kosong("Belum ada isian di rentang ini.")}`;
+  if (!$("#rekap").open) $("#rekap").showModal();
+}
+
+function pasangTombol(){
+  document.querySelectorAll("#harian .kartu").forEach(kartu => {
+    const teks = kartu.querySelector("h2")?.textContent || "";
+    const kunci = Object.keys(REKAP).find(k => teks.includes(k));
+    if (kunci && !kartu.querySelector(".tombol-rekap"))
+      kartu.insertAdjacentHTML("beforeend", `<button type="button" class="tombol-rekap" data-rekap="${kunci}">📊 Rekap</button>`);
+  });
+}
+const gambarHarianLama = gambarHarian;
+gambarHarian = function(){ gambarHarianLama(); pasangTombol(); };
+pasangTombol();
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.rekap) { kunciRekap = b.dataset.rekap; bukaRekap(); }
+  if (b.dataset.rentang) { rentang = b.dataset.rentang; bukaRekap(); }
+  if (b.dataset.tutup) $("#rekap").close();
+});
+</script>
 </body>
 </html>
