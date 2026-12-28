@@ -54,12 +54,32 @@ form input,form textarea{flex:1 1 140px;min-width:0}
 .bar i{display:block;height:100%;background:var(--utama)}
 .angka{font:600 24px var(--judul);font-variant-numeric:tabular-nums}
 .selesai{text-decoration:line-through;color:var(--pudar)}
+#masuk{min-height:100vh;display:flex;flex-direction:column;justify-content:center;max-width:360px;text-align:center}
+#form-masuk{flex-direction:column;margin-top:16px}
+#form-masuk input{flex:none}
+#aplikasi{max-width:920px;display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:start}
+.samping{position:sticky;top:12px;display:grid;gap:8px;background:var(--ungu);border-radius:18px;padding:10px}
+.samping nav{display:grid;margin:0}
+.samping button{text-align:left;padding:8px 10px}
+.isi{min-width:0;display:grid;gap:12px;align-content:start}
+@media (max-width:560px){
+  #aplikasi{grid-template-columns:52px minmax(0,1fr);gap:8px;padding-left:8px;padding-right:8px}
+  .samping{padding:4px;border-radius:14px}
+  .samping button{text-align:center;padding:8px 0;font-size:20px}
+  .samping .label{display:none}
+}
+.buku{display:grid;grid-template-columns:1fr 1fr;background:#c98aa6;padding:10px;border-radius:14px}
+.halaman{background:#fffdf4;padding:14px;min-width:0;min-height:320px;overflow-wrap:anywhere;line-height:28px}
+.halaman p{margin:0}
+@media (max-width:700px){.buku{grid-template-columns:1fr;gap:6px}.halaman{min-height:0}}
 </style>
 
 </head>
 <body>
 <main id="masuk" hidden>
-  <h1>🌷 Tracker 2027</h1>
+  <div class="stiker">🎀 🌸 🧸</div>
+<h1>Hallo, selamat datang!</h1>
+<p class="pudar">Little moments to remember. ✨</p>
   <form id="form-masuk">
     <input id="email" type="email" placeholder="Email" autocomplete="username" required>
     <input id="sandi" type="password" placeholder="Password" autocomplete="current-password" required>
@@ -69,11 +89,11 @@ form input,form textarea{flex:1 1 140px;min-width:0}
 </main>
 
 <main id="aplikasi" hidden>
+  <aside class="samping"><nav id="menu"></nav><button type="button" id="keluar" title="Keluar">🚪<span class="label"> Keluar</span></button></aside>
+<div class="isi">
   <h1 id="judul"></h1>
   <p class="pudar" id="sapaan"></p>
   <p class="pudar" id="status" role="status">Memuat data…</p>
-  <nav id="menu"></nav>
-  <p><button type="button" id="keluar">Keluar</button></p>
 
   <div class="baris" id="pilih-hari"><button type="button" data-aksi="hari" data-n="-1" aria-label="Hari sebelumnya">‹</button><input type="date" id="hari" aria-label="Pilih tanggal"><button type="button" data-aksi="hari" data-n="1" aria-label="Hari berikutnya">›</button></div>
   <section id="beranda"></section>
@@ -126,6 +146,8 @@ form input,form textarea{flex:1 1 140px;min-width:0}
     <form data-jenis="catatan"><textarea id="c-nama" name="nama" rows="3" placeholder="Tulis apa aja: ide, wishlist, daftar film…" required></textarea><button class="simpan">Simpan</button></form>
     <div class="daftar"></div>
   </section>
+<section id="buku" hidden></section>
+</div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -140,7 +162,7 @@ const SAPAAN = "Pelan-pelan aja, yang penting jalan.";
 const TARGET_TABUNGAN = 10000000;   // angka tanpa titik
 
 /* ===== Mesin web (nanti kita pelajari bareng) ===== */
-const MENU = {beranda:"🏠 Dashboard", harian:"📝 Harian", kalender:"📅 Kalender", majelis:"🕌 Majelis", habit:"🌱 Habit", uang:"💰 Keuangan", goals:"🎯 Goals", jadwal:"⏰ Jadwal", catatan:"📒 Catatan"};
+const MENU = {beranda:"🏠 Dashboard", buku:"📖 Buku", harian:"📝 Harian", kalender:"📅 Kalender", majelis:"🕌 Majelis", habit:"🌱 Habit", uang:"💰 Keuangan", goals:"🎯 Goals", jadwal:"⏰ Jadwal", catatan:"📒 Catatan"};
 
 /* ===== 🎨 BOLEH DIOTAK-ATIK: mood, cuaca, challenge ===== */
 const MOOD = [["amazing","🤩","Amazing day","#ffd1e8"],["happy","🥰","Really happy","#fff0a8"],["normal","🙂","Normal day","#d8f3dc"],["tired","🥱","Tired day","#d9d4f7"],["sad","😢","Sad day","#c4e2ff"],["angry","😠","Angry day","#ffb8b8"],["stress","😵‍💫","Stressed out","#ffd3b0"]];
@@ -222,7 +244,19 @@ function gambarKalender(){
   }
   $("#kalender").innerHTML = `<div class="baris"><button type="button" data-aksi="bulan" data-n="-1">‹</button><h2>🌸 ${awal.toLocaleDateString("id-ID",{month:"long",year:"numeric"})}</h2><button type="button" data-aksi="bulan" data-n="1">›</button></div><div class="kal" style="padding:8px;border-radius:14px;background:var(--${["pink","ungu","biru","mint","kuning","peach"][bulanKal%6]})">${kotak}</div><p class="pudar">Klik tanggal untuk mengisi. Warna mengikuti mood.</p>`;
 }
-
+function gambarBuku(){
+  const h = hariData(pilih), m = MOOD.find(x => x[0]===h.mood), c = CUACA.find(x => x[0]===h.cuaca), tidur = lamaTidur(h);
+  const ngaji = jenis("majelis").filter(x => x.tanggal === pilih);
+  $("#buku").innerHTML = `<div class="buku">
+    <div class="halaman"><h2>${tgl(pilih)}</h2>
+      <p>Mood: ${m?m[1]+" "+m[2]:"-"}</p><p>Cuaca: ${c?c[1]+" "+c[2]:"-"}</p>
+      <p>Tidur: ${tidur===null?"-":jam(tidur)}</p>
+      <p>Minum: ${h.air||0} gelas</p><p>Olahraga: ${Number(h.menit)||0} menit</p>
+      <p><b>Ibadahku</b></p>${daftarIbadah(h).map(([k,n]) => `<p>${h.ibadah?.[k]?"✅":"⬜"} ${n}</p>`).join("")}</div>
+    <div class="halaman"><div class="stiker">🎀 🌸 ⭐</div><h2>Word for today</h2>
+      <p style="white-space:pre-wrap">${h.kata?aman(h.kata):"Belum ada kata-kata hari ini."}</p>
+      ${ngaji.map(x => `<p><b>📖 ${aman(x.nama)}</b></p><p style="white-space:pre-wrap">${aman(x.isi)}</p>`).join("")}</div></div>`;
+}
 function gambarDashboard(){
   const h = hariData(pilih), m = MOOD.find(x => x[0]===h.mood), c = CUACA.find(x => x[0]===h.cuaca);
   const list = daftarIbadah(h), beres = list.filter(([k]) => h.ibadah?.[k]).length, tidur = lamaTidur(h);
@@ -232,6 +266,7 @@ function gambarDashboard(){
   const tabungan = totalUang("tabung");
   $("#beranda").innerHTML = `
     <div class="kartu"><h2>📋 Laporan ${tgl(pilih)}</h2>
+    <div><button type="button" class="simpan" data-ke="buku">📖 Lihat sebagai buku</button></div>
       <div class="baris"><span>Mood</span><b>${m?m[1]+" "+m[2]:"belum diisi"}</b></div>
       <div class="baris"><span>Cuaca</span><b>${c?c[1]+" "+c[2]:"belum diisi"}</b></div>
       <div class="baris"><span>Ibadah</span><b>${beres} / ${list.length}</b></div>${bar(beres/list.length*100)}
@@ -246,7 +281,7 @@ function gambarDashboard(){
 }
 
 function gambar(){
-  gambarDashboard(); gambarHarian(); gambarKalender();
+  gambarDashboard(); gambarHarian(); gambarKalender(); gambarBuku();
   $("#majelis .daftar").innerHTML = `<section>` + (jenis("majelis").sort((a,b) => b.tanggal.localeCompare(a.tanggal)).map(x => `<div class="kartu"><h2>📖 ${aman(x.nama)}</h2><p class="pudar">${tgl(x.tanggal)}${x.guru?", "+aman(x.guru):""}</p><div style="white-space:pre-wrap;overflow-wrap:anywhere">${aman(x.isi)}</div>${x.amal?`<div style="white-space:pre-wrap"><b>💡 Mau diamalkan:</b> ${aman(x.amal)}</div>`:""}<div>${hapus(x.id)}</div></div>`).join("") || kosong("Belum ada catatan majelis.")) + `</section>`;
   const hariIni = iso(new Date()), bulan = hariIni.slice(0,7);
   const tabungan = totalUang("tabung");
@@ -301,7 +336,7 @@ function buang(id){
 
 function buka(nama){
   for (const k in MENU) $("#"+k).hidden = k !== nama;
-  $("#pilih-hari").hidden = !["beranda","harian"].includes(nama);
+  $("#pilih-hari").hidden = !["beranda","harian","buku"].includes(nama);
   document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("aktif", b.dataset.ke === nama));
 }
 
@@ -356,8 +391,7 @@ function isiTanggal(){ document.querySelectorAll('form input[type="date"]').forE
 function mulai(){
   $("#judul").textContent = JUDUL;
   $("#sapaan").textContent = SAPAAN;
-  $("#menu").innerHTML = Object.entries(MENU).map(([k,v]) => `<button type="button" data-ke="${k}">${v}</button>`).join("");
-  buka("beranda"); isiTanggal(); isiForm(); gambar();
+  $("#menu").innerHTML = Object.entries(MENU).map(([k,v]) => { const [ikon, ...nama] = v.split(" "); return `<button type="button" data-ke="${k}" title="${nama.join(" ")}">${ikon}<span class="label"> ${nama.join(" ")}</span></button>`; }).join("");
   $("#hari").addEventListener("change", e => { if (e.target.value) { pilih = e.target.value; isiForm(); gambar(); } });
 
   if (!window.supabase) {
