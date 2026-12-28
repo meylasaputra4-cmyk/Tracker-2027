@@ -608,172 +608,277 @@ document.addEventListener("click", e => {
 <!-- BUKU DIARY mulai -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap">
 <style>
-  .dr{display:grid;grid-template-columns:34px minmax(0,1fr) 30px minmax(0,1fr) 34px;background:#2b2630;padding:12px 6px;border-radius:26px;font-family:'Patrick Hand',cursive}
-  .dr-hal{background-color:#fffefa;background-image:linear-gradient(#e6e3ea 1px,transparent 1px),linear-gradient(90deg,#e6e3ea 1px,transparent 1px);background-size:22px 22px;padding:16px 14px;min-width:0;display:flex;flex-direction:column;gap:12px}
-  .dr-kiri{border-radius:14px 0 0 14px}.dr-kanan{border-radius:0 14px 14px 0}
+  #buku:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  .dr-luar{display:flex;align-items:stretch;gap:6px}
+  .dr-intip{flex:0 0 30px;margin:22px 0;padding:0;writing-mode:vertical-rl;font:700 18px 'Caveat',cursive;background:#fffdf4;box-shadow:4px 3px 0 #f1e6ee,8px 6px 0 #e4d3de}
+  .dr{flex:1;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr) 30px minmax(0,1fr) 34px;background:#2b2630;padding:12px 6px;border-radius:26px;font-family:'Patrick Hand',cursive}
+  .dr-hal{position:relative;aspect-ratio:420/640;container-type:inline-size;background-color:#fffefa;background-image:linear-gradient(#e6e3ea 1px,transparent 1px),linear-gradient(90deg,#e6e3ea 1px,transparent 1px);background-size:22px 22px}
+  .dr-hal.naik{z-index:10}
   .dr-per{background-color:#fffefa;background-image:repeating-linear-gradient(transparent 0 10px,#333 10px 14px,transparent 14px 18px,#333 18px 22px,transparent 22px 34px)}
   .dr-tab{display:flex;flex-direction:column;gap:3px;justify-content:center}
-  .dr-tab button,.dr-tab span{flex:1;max-height:44px;padding:0;border:0;font-size:13px;display:grid;place-items:center;min-height:30px}
-  .dr-tab-kiri button{border-radius:10px 0 0 10px}
-  .dr-tab-kanan span{border-radius:0 10px 10px 0}
+  .dr-tab button,.dr-tab span{flex:1;max-height:44px;min-height:26px;padding:0;border:0;font-size:13px;display:grid;place-items:center}
+  .dr-tab button{border-radius:10px 0 0 10px}
+  .dr-tab span{border-radius:0 10px 10px 0}
   .dr-tab button.on{font-weight:700;outline:3px solid #fff}
-  .dr-judul{text-align:center;cursor:pointer;line-height:1.5}
-  .dr-judul span{display:inline-block;font:600 32px var(--judul);padding:0 6px;margin:2px;box-shadow:1px 2px 3px #0003;border-radius:3px}
-  .dr-baris{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
-  .dr-baris>*{flex:1 1 120px;min-width:0}
-  .dr-foto{position:relative;background:#fff;padding:8px 8px 26px;box-shadow:0 3px 8px #0003;transform:rotate(-3deg);max-width:200px}
-  .dr-foto div{aspect-ratio:1;background:#f3eef5;display:grid;place-items:center;text-align:center;color:#8a7f92}
-  .dr-foto::before,.dr-tgl::before{content:"";position:absolute;top:-9px;left:28%;width:44%;height:18px;background:#b9cfeacc;transform:rotate(-4deg)}
-  .dr-foto b{position:absolute;right:-8px;bottom:-10px;font-size:30px}
-  .dr-tgl{position:relative;background:#fdeede;padding:10px;text-align:center;font:700 24px 'Caveat',cursive;transform:rotate(2deg);margin-top:8px}
-  .dr textarea{width:100%;border:0;background:transparent;padding:0;border-radius:4px;font:17px/22px 'Patrick Hand',cursive;color:#5a2d4f;resize:vertical;field-sizing:content;min-height:66px}
-  .dr h3{margin:0;font:700 24px 'Caveat',cursive;background:linear-gradient(transparent 55%,#ffc9e0 55%);justify-self:start;align-self:flex-start}
-  .dr-kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px;background:#fff;border-radius:12px;padding:6px}
-  .dr-kal strong{grid-column:1/-1;background:#cdeedd;border-radius:10px;font-size:17px}
-  .dr-kal button{border:0;background:none;padding:2px 0;border-radius:50%}
-  .dr-kal button.on{background:#f6b8d0}
-  .dr-hias{text-align:center;font-size:24px}
+
+  .it{position:absolute}
+  .it.on{outline:2px dashed #d9659a;z-index:5}
+  .geser{touch-action:none;cursor:grab;user-select:none}
+  .it .pegang{display:none;position:absolute;top:-24px;left:0;padding:0 8px;font-size:16px;touch-action:none;cursor:grab}
+  .it.on .pegang{display:block}
+  .it textarea{display:block;width:100%;border:0;background:transparent;padding:0;resize:none;overflow:hidden;field-sizing:content;font:4cqw/1.35 'Patrick Hand',cursive;color:#5a2d4f}
+  .it.kepala textarea{font:700 6cqw 'Caveat',cursive;background:linear-gradient(transparent 55%,#ffc9e0 55%)}
+  .it.tgl{background:#fdeede;padding:2cqw;box-shadow:1px 2px 4px #0002}
+  .it.tgl textarea{font:700 6cqw 'Caveat',cursive;text-align:center}
+  .it-judul{text-align:center;line-height:1.4}
+  .it-judul span{display:inline-block;font:600 9cqw var(--judul);padding:0 1.5cqw;margin:.4cqw;box-shadow:1px 2px 3px #0003;border-radius:3px}
+  .it-foto{background:#fff;padding:2cqw;box-shadow:0 3px 8px #0003}
+  .it-foto::before,.it.tgl::before{content:"";position:absolute;top:-2cqw;left:28%;width:44%;height:4cqw;background:#b9cfeacc}
+  .it-foto img,.it-foto .kosong{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;object-fit:cover;background:#f3eef5;text-align:center;font-size:3.6cqw;color:#8a7f92}
+  .it-foto input{width:100%;border:0;padding:1cqw 0 0;background:transparent;text-align:center;font:4cqw 'Caveat',cursive}
+  .it-stiker{line-height:1;text-align:center}
+  .it-kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:3.1cqw;background:#fff;border-radius:12px;padding:1.5cqw}
+  .it-kal strong{grid-column:1/-1;background:#cdeedd;border-radius:10px;font-size:4cqw}
+  .it-kal button:not(.pegang){border:0;background:none;padding:0;border-radius:50%;font-size:inherit}
+  .it-kal button.hariini{background:#f6b8d0}
+
+  .dr-alat{position:sticky;bottom:64px;z-index:20;background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:8px;justify-content:center}
   @media (max-width:900px){
-    .dr{grid-template-columns:minmax(0,1fr);padding:8px}
+    .dr{grid-template-columns:minmax(0,1fr);padding:6px}
+    .dr-intip{flex-basis:18px;font-size:14px}
     .dr-tab-kiri{flex-direction:row;flex-wrap:wrap}
     .dr-tab-kiri button{border-radius:8px}
     .dr-tab-kanan{display:none}
-    .dr-kiri{border-radius:12px 12px 0 0}.dr-kanan{border-radius:0 0 12px 12px}
     .dr-per{height:22px;background-image:repeating-linear-gradient(90deg,transparent 0 10px,#333 10px 14px,transparent 14px 34px)}
   }
 </style>
 <script>
 (function(){
-  var draf = {};   // tulisan yang belum disimpan
+  var draf = {}, aktif = null, alamat = {}, tujuanFoto = null;
   var warna = ['#ffc2d9','#fff0a8','#c4e8d5','#d9d0ff','#c4e2ff','#ffd3b0'];
   var bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  var buku = $('#buku');
+  var salin = function(x){ return JSON.parse(JSON.stringify(x)); };
 
-  // rekap otomatis dari tracker
   function otomatis(h){
     var m = MOOD.find(function(x){return x[0]===h.mood});
     var c = CUACA.find(function(x){return x[0]===h.cuaca});
     var tidur = lamaTidur(h);
-    var cerita = [
-      'Dear diary,',
+    var cerita = ['Dear diary,',
       'Moodku: ' + (m ? m[2]+' '+m[1] : '-'),
       'Cuaca: ' + (c ? c[2]+' '+c[1] : '-'),
       'Minum: ' + (h.air||0) + ' dari 8 gelas 💧',
-      'Olahraga: ' + (Number(h.menit)||0) + ' menit 🏃‍♀️',
-      'Tidur: ' + (tidur===null ? '-' : jam(tidur)) + ' 😴'
-    ];
+      'Olahraga: ' + (Number(h.menit)||0) + ' menit',
+      'Tidur: ' + (tidur===null ? '-' : jam(tidur))];
     if (h.haid) cerita.push('Lagi haid 🩸');
     var lain = [];
-    jenis('majelis').filter(function(x){return x.tanggal===pilih}).forEach(function(x){
-      lain.push('🕌 '+x.nama+': '+x.isi + (x.amal ? '\nAmalan: '+x.amal : ''));
-    });
-    jenis('habit').filter(function(x){return (x.centang||[]).includes(pilih)}).forEach(function(x){ lain.push('🌱 '+x.nama); });
-    jenis('uang').filter(function(x){return x.tanggal===pilih}).forEach(function(x){ lain.push('💰 '+x.tipe+': '+x.nama+' '+rupiah(x.jumlah)); });
-    jenis('jadwal').filter(function(x){return x.tanggal===pilih}).forEach(function(x){ lain.push((x.beres?'✅ ':'⏰ ')+x.nama); });
-    return {
-      judul: 'My Diary',
-      cerita: cerita.join('\n'),
-      ibadah: daftarIbadah(h).map(function(i){return (h.ibadah && h.ibadah[i[0]] ? '✅ ' : '⬜ ')+i[1]}).join('\n'),
-      kata: h.kata || '',
-      lain: lain.join('\n')
-    };
+    jenis('majelis').filter(function(x){return x.tanggal===h.tanggal}).forEach(function(x){ lain.push('🕌 '+x.nama+': '+x.isi+(x.amal?'\nAmalan: '+x.amal:'')); });
+    jenis('habit').filter(function(x){return (x.centang||[]).includes(h.tanggal)}).forEach(function(x){ lain.push('🌱 '+x.nama); });
+    jenis('uang').filter(function(x){return x.tanggal===h.tanggal}).forEach(function(x){ lain.push('💰 '+x.nama+' '+rupiah(x.jumlah)); });
+    jenis('jadwal').filter(function(x){return x.tanggal===h.tanggal}).forEach(function(x){ lain.push((x.beres?'✅ ':'⏰ ')+x.nama); });
+    return { tgl: tgl(h.tanggal), cerita: cerita.join('\n'), kata: h.kata||'', lain: lain.join('\n'),
+      ibadah: daftarIbadah(h).map(function(i){return (h.ibadah&&h.ibadah[i[0]]?'✅ ':'⬜ ')+i[1]}).join('\n') };
   }
-  function isiHalaman(){
-    var h = hariData(pilih);
-    return draf[pilih] || Object.assign(otomatis(h), h.buku);
+
+  // tata letak awal (x, y, w dalam persen halaman)
+  function bawaan(){
+    var b = hariData(pilih).buku || {};
+    if (b.items) return salin(b.items);
+    function k(id,t,hal,x,y,w,lain){ return Object.assign({id:id,t:t,hal:hal,x:x,y:y,w:w,r:0}, lain); }
+    return [
+      k('judul','judul',0,4,1,92,{isi:b.judul||'My Diary'}),
+      k('f1','foto',0,4,19,40,{r:-4,isi:'foto 1'}),
+      k('tgl','teks',0,49,19,46,{r:3,kelas:'tgl',auto:'tgl'}),
+      k('cerita','teks',0,49,31,48,{auto:'cerita',isi:b.cerita}),
+      k('s1','stiker',0,33,40,12,{isi:'💗'}),
+      k('lain','teks',0,5,62,52,{auto:'lain',isi:b.lain}),
+      k('f2','foto',0,60,66,35,{r:4,isi:'foto 2'}),
+      k('h1','teks',1,5,3,52,{kelas:'kepala',isi:'Ibadahku'}),
+      k('ibadah','teks',1,5,9,55,{auto:'ibadah',isi:b.ibadah}),
+      k('f3','foto',1,62,7,33,{r:3,isi:'foto 3'}),
+      k('h2','teks',1,5,42,60,{kelas:'kepala',isi:'Word for today'}),
+      k('kata','teks',1,5,49,88,{auto:'kata',isi:b.kata}),
+      k('kal','kal',1,4,64,56),
+      k('f4','foto',1,63,66,33,{r:-3,isi:'foto 4'}),
+      k('s2','stiker',1,82,1,12,{isi:'🌞'}),
+      k('s3','stiker',1,25,91,9,{isi:'🌷'}),
+      k('s4','stiker',1,45,91,9,{isi:'🌿'}),
+      k('s5','stiker',1,65,91,9,{isi:'🌸'})
+    ];
   }
-  function keterangan(){
-    if (draf[pilih]) return '✏️ Ada perubahan belum disimpan';
-    return hariData(pilih).buku ? '✅ Halaman ini sudah disimpan' : 'Belum disimpan';
+  function daftar(){ return draf[pilih] || bawaan(); }
+  function ubahDraf(){ if (!draf[pilih]) draf[pilih] = bawaan(); return draf[pilih]; }
+  function cari(id){ return ubahDraf().find(function(i){return i.id===id}); }
+  function status(){
+    var el = $('#dr-status'); if (!el) return;
+    el.textContent = draf[pilih] ? '✏️ Ada perubahan belum disimpan' : (hariData(pilih).buku ? '✅ Halaman sudah disimpan' : 'Belum disimpan');
   }
-  function kotak(nama, teks, petunjuk){
-    var baris = teks.split('\n').length + 1;
-    return '<textarea data-isi="'+nama+'" rows="'+baris+'" aria-label="'+petunjuk+'" placeholder="'+petunjuk+'">'+aman(teks)+'</textarea>';
-  }
-  function foto(stiker){
-    return '<div class="dr-foto"><div>📷<br>foto nanti di sini</div><b>'+stiker+'</b></div>';
-  }
+
   function kalender(){
     var d = new Date(pilih+'T00:00'), y = d.getFullYear(), b = d.getMonth();
     var html = '<strong>'+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</strong>';
     ['Sn','Sl','Rb','Km','Jm','Sb','Mg'].forEach(function(x){ html += '<span>'+x+'</span>'; });
     html += '<span></span>'.repeat((new Date(y,b,1).getDay()+6)%7);
-    for (var i = 1; i <= new Date(y,b+1,0).getDate(); i++){
+    for (var i=1; i<=new Date(y,b+1,0).getDate(); i++){
       var t = iso(new Date(y,b,i));
-      html += '<button type="button" data-bk="tgl" data-v="'+t+'" class="'+(t===pilih?'on':'')+'">'+i+'</button>';
+      html += '<button type="button" data-bk="tgl" data-v="'+t+'" class="'+(t===pilih?'hariini':'')+'">'+i+'</button>';
     }
-    return '<div class="dr-kal">'+html+'</div>';
+    return html;
+  }
+
+  function satu(it, a){
+    var isi = it.isi !== undefined ? it.isi : (a[it.auto] || '');
+    var kelas = 'it it-'+it.t+' '+(it.kelas||'')+(it.id===aktif?' on':'')+(it.t==='teks'||it.t==='kal'?'':' geser');
+    var gaya = 'left:'+it.x+'%;top:'+it.y+'%;width:'+it.w+'%;transform:rotate('+it.r+'deg)';
+    var dalam = '';
+    if (it.t==='teks') dalam = '<textarea data-teks="'+it.id+'" rows="'+(isi.split('\n').length)+'" placeholder="Tulis di sini…">'+aman(isi)+'</textarea>';
+    if (it.t==='judul') dalam = isi.split(' ').map(function(kata,n){ return '<div>'+Array.from(kata).map(function(h,i){
+      return '<span style="background:'+warna[(i+n*3)%6]+';transform:rotate('+(i%2?5:-5)+'deg)">'+aman(h)+'</span>'; }).join('')+'</div>'; }).join('');
+    if (it.t==='foto') dalam = (it.foto ? '<img data-path="'+aman(it.foto)+'" alt="'+aman(isi)+'" draggable="false">' : '<div class="kosong">📷<br>ketuk buat<br>isi foto</div>')
+      + '<input data-teks="'+it.id+'" value="'+aman(isi)+'" aria-label="Keterangan foto">';
+    if (it.t==='stiker'){ dalam = aman(isi); gaya += ';font-size:'+(it.w*0.8)+'cqw'; }
+    if (it.t==='kal') dalam = kalender();
+    var pegang = (it.t==='teks'||it.t==='kal') ? '<button type="button" class="pegang" aria-label="Geser">✥</button>' : '';
+    return '<div class="'+kelas+'" data-item="'+it.id+'" style="'+gaya+'">'+pegang+dalam+'</div>';
+  }
+
+  function muatFoto(){
+    buku.querySelectorAll('img[data-path]').forEach(function(img){
+      var p = img.dataset.path, s = alamat[p];
+      if (s && Date.now()-s.waktu < 3000000) { img.src = s.url; return; }
+      sb.storage.from('foto').createSignedUrl(p, 3600).then(function(h){
+        if (h.data){ alamat[p] = {url:h.data.signedUrl, waktu:Date.now()}; img.src = h.data.signedUrl; }
+      });
+    });
   }
 
   gambarBuku = function(){
-    var p = isiHalaman(), d = new Date(pilih+'T00:00');
-    var judul = p.judul.split(' ').map(function(kata, k){
-      return '<div>' + Array.from(kata).map(function(h, i){
-        return '<span style="background:'+warna[(i+k*3)%6]+';transform:rotate('+(i%2?5:-5)+'deg)">'+aman(h)+'</span>';
-      }).join('') + '</div>';
-    }).join('');
-    var tabKiri = bulan.map(function(n, i){
-      var on = d.getFullYear()===2027 && d.getMonth()===i;
-      return '<button type="button" data-bk="bulan" data-v="'+i+'" class="'+(on?'on':'')+'" style="background:'+warna[i%6]+'">'+n+'</button>';
-    }).join('');
-    var tabKanan = ['🎀','🌸','⭐','🌈','🧸','💌'].map(function(s, i){
-      return '<span style="background:'+warna[i]+'">'+s+'</span>';
-    }).join('');
-
-    $('#buku').innerHTML =
-      '<div class="dr">'
-      + '<div class="dr-tab dr-tab-kiri">'+tabKiri+'</div>'
-      + '<div class="dr-hal dr-kiri">'
-        + '<div class="dr-judul" data-bk="judul" title="Klik buat ganti judul">'+judul+'</div>'
-        + '<div class="dr-baris">'+foto('💗')+'<div class="dr-tgl">'+tgl(pilih)+'</div></div>'
-        + kotak('cerita', p.cerita, 'Ceritaku hari ini')
-        + '<h3>Catatan lain</h3>'
-        + '<div class="dr-baris">'+kotak('lain', p.lain, 'Tulis apa aja…')+foto('🌈')+'</div>'
-      + '</div>'
-      + '<div class="dr-per"></div>'
-      + '<div class="dr-hal dr-kanan">'
-        + '<h3>Ibadahku 🤲</h3>'
-        + '<div class="dr-baris">'+kotak('ibadah', p.ibadah, 'Ibadahku')+foto('🌞')+'</div>'
-        + '<h3>Word for today ⭐</h3>'
-        + kotak('kata', p.kata, 'Kata-kata buat hari ini…')
-        + '<div class="dr-baris">'+kalender()+foto('🌼')+'</div>'
-        + '<div class="dr-hias">🌷 🌱 🌸 🌿 🌷</div>'
-      + '</div>'
-      + '<div class="dr-tab dr-tab-kanan">'+tabKanan+'</div>'
-      + '</div>'
-      + '<p class="pudar" id="dr-status">'+keterangan()+'</p>'
-      + '<div class="pilihan"><button type="button" class="simpan" data-bk="simpan">💾 Simpan halaman ini</button>'
-      + '<button type="button" data-bk="ulang">🔄 Ambil ulang dari tracker</button></div>';
+    var list = daftar(), a = otomatis(hariData(pilih)), d = new Date(pilih+'T00:00');
+    function halaman(n){ return '<div class="dr-hal" data-hal="'+n+'">'+list.filter(function(i){return i.hal===n}).map(function(i){return satu(i,a)}).join('')+'</div>'; }
+    function intip(n){ var t = geserTgl(pilih,n); return '<button type="button" class="dr-intip" data-bk="tgl" data-v="'+t+'">'+(n<0?'‹ ':'')+tgl(t)+(n>0?' ›':'')+'</button>'; }
+    var kiri = bulan.map(function(x,i){ return '<button type="button" data-bk="bulan" data-v="'+i+'" class="'+(d.getFullYear()===2027&&d.getMonth()===i?'on':'')+'" style="background:'+warna[i%6]+'">'+x+'</button>'; }).join('');
+    var kanan = ['🎀','🌸','⭐','🌈','🧸','💌'].map(function(s,i){ return '<span style="background:'+warna[i]+'">'+s+'</span>'; }).join('');
+    function t(aksi,teks,kelas){ return '<button type="button" data-bk="'+aksi+'" class="'+(kelas||'')+'">'+teks+'</button>'; }
+    buku.innerHTML = '<div class="dr-luar">'+intip(-1)
+      + '<div class="dr"><div class="dr-tab dr-tab-kiri">'+kiri+'</div>'+halaman(0)+'<div class="dr-per"></div>'+halaman(1)+'<div class="dr-tab dr-tab-kanan">'+kanan+'</div></div>'
+      + intip(1)+'</div>'
+      + '<div class="pilihan dr-alat">'+t('tteks','➕ Teks')+t('tfoto','➕ Foto')+t('tstiker','➕ Stiker')+t('kiri','↺')+t('kanan','↻')+t('kecil','➖')+t('besar','➕')
+      + t('foto','🖼️ Ganti foto')+t('judul','✏️ Judul')+t('buang','🗑️')+t('ulang','🔄 Data tracker')+t('simpan','💾 Simpan','simpan')+'</div>'
+      + '<p class="pudar" id="dr-status"></p><input type="file" id="dr-file" accept="image/*" hidden>';
+    status(); muatFoto();
+    $('#dr-file').onchange = unggah;
   };
 
-  var buku = $('#buku');
-  buku.addEventListener('input', function(e){
-    var nama = e.target.dataset.isi;
-    if (!nama) return;
-    draf[pilih] = Object.assign({}, isiHalaman());
-    draf[pilih][nama] = e.target.value;
-    $('#dr-status').textContent = keterangan();
+  function pilihFile(id){ tujuanFoto = {id:id, hari:pilih}; $('#dr-file').click(); }
+  function unggah(e){
+    var file = e.target.files[0], tujuan = tujuanFoto;
+    if (!file || !tujuan) return;
+    var img = new Image();
+    img.onerror = function(){ alert('Fotonya nggak bisa dibaca. Coba JPG atau PNG.'); };
+    img.onload = function(){
+      var s = Math.min(1, 1200/Math.max(img.width,img.height)), k = document.createElement('canvas');
+      k.width = img.width*s; k.height = img.height*s;
+      k.getContext('2d').drawImage(img,0,0,k.width,k.height);
+      k.toBlob(async function(blob){
+        var sesi = (await sb.auth.getSession()).data.session;
+        if (!sesi) return;
+        var path = sesi.user.id+'/'+Date.now()+'.jpg';
+        var hasil = await sb.storage.from('foto').upload(path, blob, {contentType:'image/jpeg'});
+        if (hasil.error) return alert('Gagal upload: '+hasil.error.message);
+        var list = draf[tujuan.hari];
+        var it = list && list.find(function(i){return i.id===tujuan.id});
+        if (it){ it.foto = path; gambar(); }
+      }, 'image/jpeg', 0.82);
+      URL.revokeObjectURL(img.src);
+    };
+    ubahDraf();
+    img.src = URL.createObjectURL(file);
+  }
+
+  function tandai(id){
+    aktif = id;
+    buku.querySelectorAll('.it').forEach(function(x){ x.classList.toggle('on', x.dataset.item===id); });
+  }
+
+  // geser-geser
+  buku.addEventListener('pointerdown', function(e){
+    var el = e.target.closest('.it');
+    if (!el) { if (e.target.closest('.dr-hal')) tandai(null); return; }
+    tandai(el.dataset.item);
+    if (e.target.closest('textarea,input,button:not(.pegang)')) return;
+    e.preventDefault();
+    var asal = el.parentElement, kotak = asal.getBoundingClientRect();
+    var x0 = e.clientX, y0 = e.clientY, kiri = el.offsetLeft, atas = el.offsetTop, gerak = false;
+    asal.classList.add('naik');
+    function jalan(ev){
+      var dx = ev.clientX-x0, dy = ev.clientY-y0;
+      if (Math.abs(dx)+Math.abs(dy) > 4) gerak = true;
+      if (!gerak) return;
+      el.style.left = (kiri+dx)/kotak.width*100+'%';
+      el.style.top = (atas+dy)/kotak.height*100+'%';
+    }
+    function lepas(){
+      removeEventListener('pointermove', jalan); removeEventListener('pointerup', lepas); removeEventListener('pointercancel', lepas);
+      asal.classList.remove('naik');
+      var it = daftar().find(function(i){return i.id===el.dataset.item});
+      if (!gerak) { if (it.t==='foto' && !it.foto) pilihFile(it.id); return; }
+      var r = el.getBoundingClientRect(), cx = r.left+r.width/2, cy = r.top+r.height/2;
+      var tuju = Array.from(buku.querySelectorAll('.dr-hal')).find(function(h){ var b = h.getBoundingClientRect(); return cx>=b.left && cx<=b.right && cy>=b.top && cy<=b.bottom; }) || asal;
+      var b = tuju.getBoundingClientRect();
+      var data = cari(it.id);
+      data.hal = Number(tuju.dataset.hal);
+      data.x = Math.max(-5, Math.min(92, (cx-el.offsetWidth/2-b.left)/b.width*100));
+      data.y = Math.max(-2, Math.min(95, (cy-el.offsetHeight/2-b.top)/b.height*100));
+      el.style.left = data.x+'%'; el.style.top = data.y+'%';
+      tuju.appendChild(el); status();
+    }
+    addEventListener('pointermove', jalan); addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas);
   });
+
+  buku.addEventListener('input', function(e){
+    var id = e.target.dataset.teks;
+    if (!id) return;
+    cari(id).isi = e.target.value; status();
+  });
+
   buku.addEventListener('click', function(e){
     var el = e.target.closest('[data-bk]');
     if (!el) return;
     var aksi = el.dataset.bk, v = el.dataset.v;
-    if (aksi === 'simpan'){
-      var isi = isiHalaman();
-      var halaman = {judul:isi.judul, cerita:isi.cerita, ibadah:isi.ibadah, kata:isi.kata, lain:isi.lain};
+    if (aksi==='tgl'){ pilih = v; aktif = null; isiForm(); return gambar(); }
+    if (aksi==='bulan'){ pilih = iso(new Date(2027, Number(v), 1)); aktif = null; isiForm(); return gambar(); }
+    if (aksi==='simpan'){
+      var a = otomatis(hariData(pilih)), items = salin(daftar());
+      items.forEach(function(i){ if (i.auto && i.isi===undefined) i.isi = a[i.auto]||''; });
       delete draf[pilih];
-      return ubah({buku: halaman});
+      return ubah({buku:{v:2, items:items}});
     }
-    if (aksi === 'ulang'){
-      if (!confirm('Tulisan di halaman ini diganti data tracker terbaru. Lanjut?')) return;
-      draf[pilih] = Object.assign(otomatis(hariData(pilih)), {judul: isiHalaman().judul});
+    if (aksi==='ulang'){
+      if (!confirm('Tulisan rekap diganti data tracker terbaru. Posisi tetap. Lanjut?')) return;
+      ubahDraf().forEach(function(i){ if (i.auto) delete i.isi; });
+    } else if (aksi==='judul'){
+      var j = prompt('Judul buku:'); if (!j || !j.trim()) return;
+      var kj = ubahDraf().find(function(i){return i.t==='judul'});
+      if (kj) kj.isi = j.trim().slice(0,24);
+    } else if (aksi==='tteks' || aksi==='tfoto' || aksi==='tstiker'){
+      var baru = {id:'n'+Date.now().toString(36), hal:0, x:30, y:40, w:40, r:0};
+      if (aksi==='tteks') Object.assign(baru, {t:'teks', isi:'Tulis di sini'});
+      if (aksi==='tfoto') Object.assign(baru, {t:'foto', isi:'keterangan'});
+      if (aksi==='tstiker'){
+        var s = prompt('Ketik 1 emoji (di laptop: tombol Windows + titik)', '⭐'); if (!s) return;
+        Object.assign(baru, {t:'stiker', isi:s.trim(), w:14});
+      }
+      ubahDraf().push(baru); aktif = baru.id;
+    } else {
+      if (!aktif || !daftar().some(function(i){return i.id===aktif})) return alert('Klik dulu kotak, foto, atau stiker yang mau diubah ya.');
+      var it = cari(aktif);
+      if (aksi==='foto'){ if (it.t==='foto') pilihFile(it.id); else alert('Klik fotonya dulu ya.'); return; }
+      if (aksi==='kiri') it.r -= 5;
+      if (aksi==='kanan') it.r += 5;
+      if (aksi==='kecil') it.w = Math.max(6, it.w-4);
+      if (aksi==='besar') it.w = Math.min(96, it.w+4);
+      if (aksi==='buang'){ draf[pilih] = draf[pilih].filter(function(i){return i.id!==aktif}); aktif = null; }
     }
-    if (aksi === 'judul'){
-      var baru = prompt('Judul buku hari ini:', isiHalaman().judul);
-      if (!baru || !baru.trim()) return;
-      draf[pilih] = Object.assign({}, isiHalaman(), {judul: baru.trim().slice(0,24)});
-    }
-    if (aksi === 'tgl') { pilih = v; isiForm(); }
-    if (aksi === 'bulan') { pilih = iso(new Date(2027, Number(v), 1)); isiForm(); }
     gambar();
   });
   gambarBuku();
