@@ -605,5 +605,180 @@ document.addEventListener("click", e => {
 })();
 </script>
 <!-- DASHBOARD CANTIK selesai -->
+<!-- BUKU DIARY mulai -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap">
+<style>
+  .dr{display:grid;grid-template-columns:34px minmax(0,1fr) 30px minmax(0,1fr) 34px;background:#2b2630;padding:12px 6px;border-radius:26px;font-family:'Patrick Hand',cursive}
+  .dr-hal{background-color:#fffefa;background-image:linear-gradient(#e6e3ea 1px,transparent 1px),linear-gradient(90deg,#e6e3ea 1px,transparent 1px);background-size:22px 22px;padding:16px 14px;min-width:0;display:flex;flex-direction:column;gap:12px}
+  .dr-kiri{border-radius:14px 0 0 14px}.dr-kanan{border-radius:0 14px 14px 0}
+  .dr-per{background-color:#fffefa;background-image:repeating-linear-gradient(transparent 0 10px,#333 10px 14px,transparent 14px 18px,#333 18px 22px,transparent 22px 34px)}
+  .dr-tab{display:flex;flex-direction:column;gap:3px;justify-content:center}
+  .dr-tab button,.dr-tab span{flex:1;max-height:44px;padding:0;border:0;font-size:13px;display:grid;place-items:center;min-height:30px}
+  .dr-tab-kiri button{border-radius:10px 0 0 10px}
+  .dr-tab-kanan span{border-radius:0 10px 10px 0}
+  .dr-tab button.on{font-weight:700;outline:3px solid #fff}
+  .dr-judul{text-align:center;cursor:pointer;line-height:1.5}
+  .dr-judul span{display:inline-block;font:600 32px var(--judul);padding:0 6px;margin:2px;box-shadow:1px 2px 3px #0003;border-radius:3px}
+  .dr-baris{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+  .dr-baris>*{flex:1 1 120px;min-width:0}
+  .dr-foto{position:relative;background:#fff;padding:8px 8px 26px;box-shadow:0 3px 8px #0003;transform:rotate(-3deg);max-width:200px}
+  .dr-foto div{aspect-ratio:1;background:#f3eef5;display:grid;place-items:center;text-align:center;color:#8a7f92}
+  .dr-foto::before,.dr-tgl::before{content:"";position:absolute;top:-9px;left:28%;width:44%;height:18px;background:#b9cfeacc;transform:rotate(-4deg)}
+  .dr-foto b{position:absolute;right:-8px;bottom:-10px;font-size:30px}
+  .dr-tgl{position:relative;background:#fdeede;padding:10px;text-align:center;font:700 24px 'Caveat',cursive;transform:rotate(2deg);margin-top:8px}
+  .dr textarea{width:100%;border:0;background:transparent;padding:0;border-radius:4px;font:17px/22px 'Patrick Hand',cursive;color:#5a2d4f;resize:vertical;field-sizing:content;min-height:66px}
+  .dr h3{margin:0;font:700 24px 'Caveat',cursive;background:linear-gradient(transparent 55%,#ffc9e0 55%);justify-self:start;align-self:flex-start}
+  .dr-kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px;background:#fff;border-radius:12px;padding:6px}
+  .dr-kal strong{grid-column:1/-1;background:#cdeedd;border-radius:10px;font-size:17px}
+  .dr-kal button{border:0;background:none;padding:2px 0;border-radius:50%}
+  .dr-kal button.on{background:#f6b8d0}
+  .dr-hias{text-align:center;font-size:24px}
+  @media (max-width:900px){
+    .dr{grid-template-columns:minmax(0,1fr);padding:8px}
+    .dr-tab-kiri{flex-direction:row;flex-wrap:wrap}
+    .dr-tab-kiri button{border-radius:8px}
+    .dr-tab-kanan{display:none}
+    .dr-kiri{border-radius:12px 12px 0 0}.dr-kanan{border-radius:0 0 12px 12px}
+    .dr-per{height:22px;background-image:repeating-linear-gradient(90deg,transparent 0 10px,#333 10px 14px,transparent 14px 34px)}
+  }
+</style>
+<script>
+(function(){
+  var draf = {};   // tulisan yang belum disimpan
+  var warna = ['#ffc2d9','#fff0a8','#c4e8d5','#d9d0ff','#c4e2ff','#ffd3b0'];
+  var bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+  // rekap otomatis dari tracker
+  function otomatis(h){
+    var m = MOOD.find(function(x){return x[0]===h.mood});
+    var c = CUACA.find(function(x){return x[0]===h.cuaca});
+    var tidur = lamaTidur(h);
+    var cerita = [
+      'Dear diary,',
+      'Moodku: ' + (m ? m[2]+' '+m[1] : '-'),
+      'Cuaca: ' + (c ? c[2]+' '+c[1] : '-'),
+      'Minum: ' + (h.air||0) + ' dari 8 gelas 💧',
+      'Olahraga: ' + (Number(h.menit)||0) + ' menit 🏃‍♀️',
+      'Tidur: ' + (tidur===null ? '-' : jam(tidur)) + ' 😴'
+    ];
+    if (h.haid) cerita.push('Lagi haid 🩸');
+    var lain = [];
+    jenis('majelis').filter(function(x){return x.tanggal===pilih}).forEach(function(x){
+      lain.push('🕌 '+x.nama+': '+x.isi + (x.amal ? '\nAmalan: '+x.amal : ''));
+    });
+    jenis('habit').filter(function(x){return (x.centang||[]).includes(pilih)}).forEach(function(x){ lain.push('🌱 '+x.nama); });
+    jenis('uang').filter(function(x){return x.tanggal===pilih}).forEach(function(x){ lain.push('💰 '+x.tipe+': '+x.nama+' '+rupiah(x.jumlah)); });
+    jenis('jadwal').filter(function(x){return x.tanggal===pilih}).forEach(function(x){ lain.push((x.beres?'✅ ':'⏰ ')+x.nama); });
+    return {
+      judul: 'My Diary',
+      cerita: cerita.join('\n'),
+      ibadah: daftarIbadah(h).map(function(i){return (h.ibadah && h.ibadah[i[0]] ? '✅ ' : '⬜ ')+i[1]}).join('\n'),
+      kata: h.kata || '',
+      lain: lain.join('\n')
+    };
+  }
+  function isiHalaman(){
+    var h = hariData(pilih);
+    return draf[pilih] || Object.assign(otomatis(h), h.buku);
+  }
+  function keterangan(){
+    if (draf[pilih]) return '✏️ Ada perubahan belum disimpan';
+    return hariData(pilih).buku ? '✅ Halaman ini sudah disimpan' : 'Belum disimpan';
+  }
+  function kotak(nama, teks, petunjuk){
+    var baris = teks.split('\n').length + 1;
+    return '<textarea data-isi="'+nama+'" rows="'+baris+'" aria-label="'+petunjuk+'" placeholder="'+petunjuk+'">'+aman(teks)+'</textarea>';
+  }
+  function foto(stiker){
+    return '<div class="dr-foto"><div>📷<br>foto nanti di sini</div><b>'+stiker+'</b></div>';
+  }
+  function kalender(){
+    var d = new Date(pilih+'T00:00'), y = d.getFullYear(), b = d.getMonth();
+    var html = '<strong>'+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</strong>';
+    ['Sn','Sl','Rb','Km','Jm','Sb','Mg'].forEach(function(x){ html += '<span>'+x+'</span>'; });
+    html += '<span></span>'.repeat((new Date(y,b,1).getDay()+6)%7);
+    for (var i = 1; i <= new Date(y,b+1,0).getDate(); i++){
+      var t = iso(new Date(y,b,i));
+      html += '<button type="button" data-bk="tgl" data-v="'+t+'" class="'+(t===pilih?'on':'')+'">'+i+'</button>';
+    }
+    return '<div class="dr-kal">'+html+'</div>';
+  }
+
+  gambarBuku = function(){
+    var p = isiHalaman(), d = new Date(pilih+'T00:00');
+    var judul = p.judul.split(' ').map(function(kata, k){
+      return '<div>' + Array.from(kata).map(function(h, i){
+        return '<span style="background:'+warna[(i+k*3)%6]+';transform:rotate('+(i%2?5:-5)+'deg)">'+aman(h)+'</span>';
+      }).join('') + '</div>';
+    }).join('');
+    var tabKiri = bulan.map(function(n, i){
+      var on = d.getFullYear()===2027 && d.getMonth()===i;
+      return '<button type="button" data-bk="bulan" data-v="'+i+'" class="'+(on?'on':'')+'" style="background:'+warna[i%6]+'">'+n+'</button>';
+    }).join('');
+    var tabKanan = ['🎀','🌸','⭐','🌈','🧸','💌'].map(function(s, i){
+      return '<span style="background:'+warna[i]+'">'+s+'</span>';
+    }).join('');
+
+    $('#buku').innerHTML =
+      '<div class="dr">'
+      + '<div class="dr-tab dr-tab-kiri">'+tabKiri+'</div>'
+      + '<div class="dr-hal dr-kiri">'
+        + '<div class="dr-judul" data-bk="judul" title="Klik buat ganti judul">'+judul+'</div>'
+        + '<div class="dr-baris">'+foto('💗')+'<div class="dr-tgl">'+tgl(pilih)+'</div></div>'
+        + kotak('cerita', p.cerita, 'Ceritaku hari ini')
+        + '<h3>Catatan lain</h3>'
+        + '<div class="dr-baris">'+kotak('lain', p.lain, 'Tulis apa aja…')+foto('🌈')+'</div>'
+      + '</div>'
+      + '<div class="dr-per"></div>'
+      + '<div class="dr-hal dr-kanan">'
+        + '<h3>Ibadahku 🤲</h3>'
+        + '<div class="dr-baris">'+kotak('ibadah', p.ibadah, 'Ibadahku')+foto('🌞')+'</div>'
+        + '<h3>Word for today ⭐</h3>'
+        + kotak('kata', p.kata, 'Kata-kata buat hari ini…')
+        + '<div class="dr-baris">'+kalender()+foto('🌼')+'</div>'
+        + '<div class="dr-hias">🌷 🌱 🌸 🌿 🌷</div>'
+      + '</div>'
+      + '<div class="dr-tab dr-tab-kanan">'+tabKanan+'</div>'
+      + '</div>'
+      + '<p class="pudar" id="dr-status">'+keterangan()+'</p>'
+      + '<div class="pilihan"><button type="button" class="simpan" data-bk="simpan">💾 Simpan halaman ini</button>'
+      + '<button type="button" data-bk="ulang">🔄 Ambil ulang dari tracker</button></div>';
+  };
+
+  var buku = $('#buku');
+  buku.addEventListener('input', function(e){
+    var nama = e.target.dataset.isi;
+    if (!nama) return;
+    draf[pilih] = Object.assign({}, isiHalaman());
+    draf[pilih][nama] = e.target.value;
+    $('#dr-status').textContent = keterangan();
+  });
+  buku.addEventListener('click', function(e){
+    var el = e.target.closest('[data-bk]');
+    if (!el) return;
+    var aksi = el.dataset.bk, v = el.dataset.v;
+    if (aksi === 'simpan'){
+      var isi = isiHalaman();
+      var halaman = {judul:isi.judul, cerita:isi.cerita, ibadah:isi.ibadah, kata:isi.kata, lain:isi.lain};
+      delete draf[pilih];
+      return ubah({buku: halaman});
+    }
+    if (aksi === 'ulang'){
+      if (!confirm('Tulisan di halaman ini diganti data tracker terbaru. Lanjut?')) return;
+      draf[pilih] = Object.assign(otomatis(hariData(pilih)), {judul: isiHalaman().judul});
+    }
+    if (aksi === 'judul'){
+      var baru = prompt('Judul buku hari ini:', isiHalaman().judul);
+      if (!baru || !baru.trim()) return;
+      draf[pilih] = Object.assign({}, isiHalaman(), {judul: baru.trim().slice(0,24)});
+    }
+    if (aksi === 'tgl') { pilih = v; isiForm(); }
+    if (aksi === 'bulan') { pilih = iso(new Date(2027, Number(v), 1)); isiForm(); }
+    gambar();
+  });
+  gambarBuku();
+})();
+</script>
+<!-- BUKU DIARY selesai -->
 </body>
 </html>
