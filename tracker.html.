@@ -84,7 +84,7 @@ form input,form textarea{flex:1 1 140px;min-width:0}
       <form data-hari="tidur"><label>Tidur <input type="time" name="tidur" required></label><label>Bangun <input type="time" name="bangun" required></label><button class="simpan">Simpan</button></form></div>
     <div class="kartu"><h2>🏃‍♀️ Olahraga</h2><p class="pudar">Minimal 30 menit, lebih boleh banget.</p>
       <form data-hari="olahraga"><input type="number" name="menit" min="0" max="600" placeholder="Berapa menit?" required><button class="simpan">Simpan</button></form></div>
-    <div class="kartu"><div class="stiker">🎀 🌸 ⭐ 🧸 🌈</div><h2>Word for today</h2>
+    <div class="kartu"><div class="stiker">🎀 🌸 ⭐  🌈</div><h2>Word for today</h2>
       <form data-hari="kata"><textarea name="kata" rows="3" placeholder="Kata-kata buat hari ini…"></textarea><button class="simpan">Simpan</button></form></div>
   </section>
 
