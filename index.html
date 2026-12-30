@@ -1015,38 +1015,36 @@ document.addEventListener("click", e => {
 <!-- UNDUH PDF selesai -->
 <!-- PRATINJAU mulai -->
 <style>
-  #pv{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:10px;background:#27335c;color:#fff;overflow:hidden}
-  #pv[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-  #pv-atas{text-align:center;line-height:1.3}
-  #pv-atas b{font-size:24px}
-  #pv-panggung{position:relative;width:var(--l);height:calc(var(--l) * 640 / 420);perspective:1800px;touch-action:none;cursor:pointer;font-family:'Patrick Hand',cursive;color:#5a2d4f}
-  .pv-lembar{position:absolute;inset:0;border-radius:28px}
-  .pv-kini{z-index:2;box-shadow:0 14px 24px #0007}
-  .pv-kiri{z-index:1;transform:translateX(-27%) scale(.9);filter:brightness(.7)}
-  .pv-kanan{z-index:1;transform:translateX(27%) scale(.9);filter:brightness(.7)}
-  .pv-daun{z-index:3;transform-origin:left center;transform-style:preserve-3d}
-  .pv-muka{position:absolute;inset:0;overflow:hidden;border-radius:28px;background:#fffefa;backface-visibility:hidden}
-  .pv-belakang{transform:rotateY(180deg)}
-  #pv-panggung .dr-hal{overflow:hidden;pointer-events:none;border-radius:28px;box-shadow:inset 0 0 22px #0000001a}
-  .pv-sampul{height:100%;container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6cqw;text-align:center;background:#f6b8d0;background-image:radial-gradient(#fff8 12%,transparent 13%);background-size:34px 34px;border-left:14px solid #d9789f;pointer-events:none}
-  .pv-sampul span{display:inline-block;font:600 12cqw var(--judul);color:#4a2338;background:#fff;margin:.6cqw;padding:0 2.4cqw;border-radius:8px;box-shadow:1px 3px 4px #0003}
-  .pv-sampul div{font-size:11cqw}
-  #pv .pilihan{justify-content:center;align-items:center;position:relative;z-index:5}
-  #pv button{color:#4a2338;background:#fff;border:0;border-radius:30px;padding:9px 16px;font-weight:700}
+  #pv{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:10px 0;background:#232c55;color:#fff;overflow:hidden}
+  #pv[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+  #pv-atas{text-align:center}
+  #pv-atas b{display:block;font:600 22px var(--judul)}
+  #pv-panggung{position:relative;width:100%;height:calc(var(--l) * 640 / 840);perspective:1600px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;font-family:'Patrick Hand',cursive;color:#5a2d4f}
+  .pv-kartu{position:absolute;top:0;left:calc(50% - var(--l) / 2);width:var(--l);height:100%;border-radius:22px;overflow:hidden;background:#fffefa;box-shadow:0 0 14px #0008;transition:transform .45s ease}
+  .pv-geser .pv-kartu{transition:none}
+  .pv-buku{display:grid;grid-template-columns:1fr 1fr;height:100%}
+  .pv-buku::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 14px);width:28px;background:linear-gradient(90deg,transparent,#0003,transparent);pointer-events:none;z-index:20}
+  #pv-panggung .dr-hal{overflow:hidden;pointer-events:none}
+  .pv-sampul{height:100%;container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;text-align:center;background:#f6b8d0;background-image:radial-gradient(#fff8 12%,transparent 13%);background-size:30px 30px;border-left:14px solid #d9789f;pointer-events:none}
+  .pv-sampul span{display:inline-block;font:600 8cqw var(--judul);color:#4a2338;background:#fff;margin:.4cqw;padding:0 1.6cqw;border-radius:8px;box-shadow:1px 3px 4px #0003}
+  .pv-sampul div{font-size:7cqw}
+  #pv .pilihan{justify-content:center;gap:12px}
+  #pv button{color:#4a2338;background:#fff;border:0;border-radius:30px;min-width:44px;height:44px;padding:0 16px;font-weight:700}
 </style>
 <dialog id="pv">
-  <div id="pv-atas"><b>💗 🎞️ 🌷 ⭐</b><br><span id="pv-jumlah"></span></div>
+  <div id="pv-atas"><b>💗 🎞️ 🌷 ⭐</b><span id="pv-jumlah"></span></div>
   <div id="pv-panggung"></div>
   <div id="pv-info"></div>
   <div class="pilihan">
-    <button type="button" id="pv-mundur">‹ Sebelumnya</button>
-    <button type="button" id="pv-maju">Berikutnya ›</button>
-    <button type="button" id="pv-tutup">✕ Keluar dari pratinjau</button>
+    <button type="button" id="pv-mundur" aria-label="Sebelumnya">‹</button>
+    <button type="button" id="pv-edit">✏️ Edit halaman ini</button>
+    <button type="button" id="pv-maju" aria-label="Berikutnya">›</button>
   </div>
+  <button type="button" id="pv-tutup">✕ Keluar dari pratinjau</button>
 </dialog>
 <script>
 (function(){
-  var lembar = [], i = 0, sibuk = false;
+  var kartu = [], i = 0;
   var pv = $('#pv'), panggung = $('#pv-panggung');
   var warna = ['#fff','#fff0a8','#c4e8d5','#d9d0ff','#c4e2ff','#ffd3b0'];
 
@@ -1056,43 +1054,28 @@ document.addEventListener("click", e => {
       return Array.from(kata).map(function(h,n){
         return '<span style="background:'+warna[n%6]+';transform:rotate('+(n%2?5:-5)+'deg)">'+aman(h)+'</span>';
       }).join('');
-    }).join('<br>') + '</p><div>⭐ 🌷 💌</div>';
-    s.dataset.label = 'Sampul';
+    }).join(' ') + '</p><div>⭐ 🌷 💌</div>';
     return s;
   }
-  function muka(n, kelas){
-    var m = document.createElement('div'); m.className = 'pv-muka ' + (kelas||'');
-    if (lembar[n]) m.append(lembar[n].cloneNode(true));
-    return m;
+
+  // atur posisi semua kartu; p boleh pecahan waktu lagi digeser
+  function atur(p){
+    var l = parseFloat(panggung.style.getPropertyValue('--l'));
+    kartu.forEach(function(k, n){
+      var d = n - p, arah = d < 0 ? -1 : 1, jauh = Math.abs(d), a = Math.min(jauh, 1);
+      var x = arah * (a*l*0.52 + Math.max(jauh-1, 0)*l*0.055);
+      k.el.style.transform = 'translateX('+x+'px) rotateY('+(-arah*a*55)+'deg) scale('+(1-a*0.14)+')';
+      k.el.style.zIndex = 1000 - Math.round(jauh*10);
+      k.el.style.filter = 'brightness('+(1-a*0.25)+')';
+      k.el.style.display = jauh > 9 ? 'none' : '';
+    });
   }
-  function tumpuk(n, posisi){
-    var d = document.createElement('div'); d.className = 'pv-lembar ' + posisi;
-    d.append(muka(n));
-    return d;
-  }
-  function susun(kiri, tengah, kanan){
-    panggung.innerHTML = '';
-    if (lembar[kiri]) panggung.append(tumpuk(kiri, 'pv-kiri'));
-    panggung.append(tumpuk(tengah, 'pv-kini'));
-    if (lembar[kanan]) panggung.append(tumpuk(kanan, 'pv-kanan'));
-  }
-  function tampil(){
-    susun(i-1, i, i+1);
-    $('#pv-info').textContent = lembar[i].dataset.label;
-    sibuk = false;
-  }
-  function balik(arah){
-    var j = i + arah;
-    if (sibuk || j < 0 || j >= lembar.length) return;
-    sibuk = true;
-    var maju = arah > 0;
-    if (maju) susun(i-1, j, j+1); else susun(j-1, i, i+1);
-    var daun = document.createElement('div'); daun.className = 'pv-lembar pv-daun';
-    daun.append(muka(maju ? i : j), muka(-1, 'pv-belakang'));
-    panggung.append(daun);
-    var dari = maju ? 0 : -180, ke = maju ? -180 : 0;
-    daun.animate([{transform:'rotateY('+dari+'deg)'}, {transform:'rotateY('+ke+'deg)'}],
-      {duration:700, easing:'ease-in-out', fill:'forwards'}).onfinish = function(){ i = j; tampil(); };
+  function ke(n){
+    i = Math.max(0, Math.min(kartu.length-1, n));
+    panggung.classList.remove('pv-geser');
+    atur(i);
+    $('#pv-info').textContent = kartu[i].label;
+    $('#pv-edit').hidden = !kartu[i].tanggal;
   }
 
   async function bukaPratinjau(){
@@ -1100,35 +1083,43 @@ document.addEventListener("click", e => {
     var hari = jenis('hari').filter(function(h){return h.buku}).map(function(h){return h.tanggal});
     if (!hari.includes(asal)) hari.push(asal);
     hari.sort();
-    lembar = [sampul()];
+
+    kartu = [{isi: sampul(), label: 'Sampul'}];
     hari.forEach(function(t){
       pilih = t; gambarBuku();
+      var buku2 = document.createElement('div'); buku2.className = 'pv-buku';
       $('#buku').querySelectorAll('.dr-hal').forEach(function(h){
         var c = h.cloneNode(true);
         c.querySelectorAll('.tarik,.pegang').forEach(function(x){x.remove()});
         c.querySelectorAll('.kosong').forEach(function(x){x.closest('.it').remove()});
         c.querySelectorAll('.it').forEach(function(x){x.classList.remove('on')});
         c.querySelectorAll('textarea,input').forEach(function(x){ x.readOnly = true; x.tabIndex = -1; x.placeholder = ''; });
-        c.dataset.label = tgl(t);
-        lembar.push(c);
+        buku2.append(c);
       });
+      kartu.push({isi: buku2, label: tgl(t), tanggal: t});
     });
     pilih = asal; gambarBuku();
 
     var tugas = [];
-    lembar.forEach(function(h){
-      h.querySelectorAll('img[data-path]').forEach(function(img){
+    kartu.forEach(function(k){
+      k.isi.querySelectorAll('img[data-path]').forEach(function(img){
         tugas.push(sb.storage.from('foto').createSignedUrl(img.dataset.path, 3600).then(function(r){ if (r.data) img.src = r.data.signedUrl; }));
       });
     });
     await Promise.all(tugas);
 
-    var lebar = Math.min((innerWidth-20)/1.45, (innerHeight-210)*420/640);
+    var lebar = Math.min(innerWidth * (innerWidth < 700 ? 0.82 : 0.55), (innerHeight-250)*840/640);
     panggung.style.setProperty('--l', lebar+'px');
-    $('#pv-jumlah').textContent = (lembar.length-1) + ' halaman';
-    i = 0; sibuk = false;
+    panggung.innerHTML = '';
+    kartu.forEach(function(k, n){
+      k.el = document.createElement('div'); k.el.className = 'pv-kartu';
+      k.el.dataset.n = n;
+      k.el.append(k.isi);
+      panggung.append(k.el);
+    });
+    $('#pv-jumlah').textContent = (kartu.length-1)*2 + ' halaman';
     pv.showModal();
-    tampil();
+    ke(Math.max(0, hari.indexOf(asal)+1));
   }
 
   var sebelumnya = gambarBuku;
@@ -1139,19 +1130,33 @@ document.addEventListener("click", e => {
   gambarBuku();
 
   $('#buku').addEventListener('click', function(e){ if (e.target.closest('[data-pratinjau]')) bukaPratinjau(); });
-  $('#pv-maju').onclick = function(){ balik(1); };
-  $('#pv-mundur').onclick = function(){ balik(-1); };
+  $('#pv-maju').onclick = function(){ ke(i+1); };
+  $('#pv-mundur').onclick = function(){ ke(i-1); };
   $('#pv-tutup').onclick = function(){ pv.close(); };
-  pv.addEventListener('keydown', function(e){ if (e.key==='ArrowRight') balik(1); if (e.key==='ArrowLeft') balik(-1); });
-  var x0 = null;
-  panggung.addEventListener('pointerdown', function(e){ x0 = e.clientX; });
-  panggung.addEventListener('pointerup', function(e){
-    if (x0 === null) return;
-    var d = e.clientX - x0; x0 = null;
-    if (Math.abs(d) > 40) return balik(d < 0 ? 1 : -1);
-    var k = panggung.getBoundingClientRect();
-    balik(e.clientX > k.left + k.width/2 ? 1 : -1);
+  $('#pv-edit').onclick = function(){ pilih = kartu[i].tanggal; pv.close(); isiForm(); gambar(); };
+  pv.addEventListener('keydown', function(e){ if (e.key==='ArrowRight') ke(i+1); if (e.key==='ArrowLeft') ke(i-1); });
+
+  // geser pakai jari atau mouse
+  var mulaiX = null, diklik = null;
+  function posisi(e){
+    var l = parseFloat(panggung.style.getPropertyValue('--l'));
+    return Math.max(-0.3, Math.min(kartu.length-0.7, i - (e.clientX-mulaiX)/(l*0.35)));
+  }
+  panggung.addEventListener('pointerdown', function(e){
+    mulaiX = e.clientX; diklik = e.target.closest('.pv-kartu');
+    panggung.setPointerCapture(e.pointerId);
+    panggung.classList.add('pv-geser');
   });
+  panggung.addEventListener('pointermove', function(e){ if (mulaiX !== null) atur(posisi(e)); });
+  function lepas(e){
+    if (mulaiX === null) return;
+    var geser = Math.abs(e.clientX - mulaiX), tuju = Math.round(posisi(e));
+    mulaiX = null;
+    if (geser < 8 && diklik) tuju = Number(diklik.dataset.n);
+    ke(tuju);
+  }
+  panggung.addEventListener('pointerup', lepas);
+  panggung.addEventListener('pointercancel', lepas);
 })();
 </script>
 <!-- PRATINJAU selesai -->
