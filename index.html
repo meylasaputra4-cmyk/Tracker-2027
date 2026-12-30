@@ -316,18 +316,28 @@ async function muat(){
   await antre;
   const {data: baris, error} = await sb.from("items").select("id, isi");
   if (error) return gagal(error);
-  data = baris.map(r => ({...r.isi, id: r.id}));
+  idAsli = {};
+  data = baris.map(r => { const id = r.id.split("~")[0]; idAsli[id] = r.id; return {...r.isi, id}; });
   $("#status").hidden = true; gambar(); isiForm();
 }
 let antre = Promise.resolve();
 function kirim(tugas){
   antre = antre.then(tugas).then(({error}) => { if (error) gagal(error); }).catch(gagal);
 }
+let idAsli = {};
 function simpan(item){
   const i = data.findIndex(x => x.id === item.id); i < 0 ? data.push(item) : data[i] = item;
   gambar();
   const {id, ...isi} = item;
-  kirim(() => sb.from("items").upsert({id, isi}));
+  kirim(async () => {
+    let kunci = idAsli[id] || id;
+    if (!idAsli[id] && id.startsWith("hari-")) {
+      const uid = (await sb.auth.getSession()).data.session.user.id;
+      kunci = id + "~" + uid;   // dibedain per orang
+    }
+    idAsli[id] = kunci;
+    return sb.from("items").upsert({id: kunci, isi});
+  });
 }
 function buang(id){
   data = data.filter(x => x.id !== id); gambar();
@@ -405,7 +415,7 @@ function mulai(){
     $("#masuk").hidden = !!sesi; $("#aplikasi").hidden = !sesi;
     if (sesi) setTimeout(muat, 0); else { data = []; gambar(); }
   });
-  $("#keluar").onclick = () => sb.auth.signOut();
+  $("#keluar").onclick = () => sb.auth.signOut().then(() => location.reload());
   // ambil data terbaru tiap kamu balik ke tab ini
   document.addEventListener("visibilitychange", async () => {
     if (!document.hidden && (await sb.auth.getSession()).data.session) muat();
