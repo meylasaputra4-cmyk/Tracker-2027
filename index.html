@@ -563,7 +563,7 @@ document.addEventListener("click", e => {
   try { pasang(localStorage.getItem(KUNCI)); } catch(e) { pasang(null); }
 })();
 </script>
-<!-- WALLPAPER selesai --
+<!-- WALLPAPER selesai -->
 <!-- DASHBOARD CANTIK mulai -->
 <style>
   /* judul di kiri, akun di kanan */
@@ -642,6 +642,15 @@ document.addEventListener("click", e => {
   .it-kal button:not(.pegang){border:0;background:none;padding:0;border-radius:50%;font-size:inherit}
   .it-kal button.hariini{background:#f6b8d0}
 
+  .it textarea{font-size:calc(4cqw * var(--s,1))}
+  .it.kepala textarea,.it.tgl textarea{font-size:calc(6cqw * var(--s,1))}
+  .it-judul span{font-size:calc(9cqw * var(--s,1))}
+  .it-foto input{font-size:calc(4cqw * var(--s,1))}
+  .it-kal,.it-kal strong{font-size:calc(3.1cqw * var(--s,1))}
+  .it-gambar{mix-blend-mode:multiply}
+  .it-gambar img{display:block;width:100%}
+  .it .tarik{display:none;position:absolute;right:-13px;bottom:-13px;width:28px;height:28px;place-items:center;border-radius:50%;background:#d9659a;color:#fff;font:16px sans-serif;cursor:nwse-resize;touch-action:none}
+  .it.on .tarik{display:grid}
   .dr-alat{position:sticky;bottom:64px;z-index:20;background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:8px;justify-content:center}
   @media (max-width:900px){
     .dr{grid-template-columns:minmax(0,1fr);padding:6px}
@@ -738,7 +747,10 @@ document.addEventListener("click", e => {
       + '<input data-teks="'+it.id+'" value="'+aman(isi)+'" aria-label="Keterangan foto">';
     if (it.t==='stiker'){ dalam = aman(isi); gaya += ';font-size:'+(it.w*0.8)+'cqw'; }
     if (it.t==='kal') dalam = kalender();
-    var pegang = (it.t==='teks'||it.t==='kal') ? '<button type="button" class="pegang" aria-label="Geser">✥</button>' : '';
+       gaya += ';--s:'+(it.s||1);
+    if (it.t==='gambar') dalam = '<img data-path="'+aman(it.foto)+'" alt="stiker" draggable="false">';
+    dalam += '<i class="tarik">⤡</i>';
+       var pegang = (it.t==='teks'||it.t==='kal') ? '<button type="button" class="pegang" aria-label="Geser">✥</button>' : '';
     return '<div class="'+kelas+'" data-item="'+it.id+'" style="'+gaya+'">'+pegang+dalam+'</div>';
   }
 
@@ -763,7 +775,7 @@ document.addEventListener("click", e => {
       + '<div class="dr"><div class="dr-tab dr-tab-kiri">'+kiri+'</div>'+halaman(0)+'<div class="dr-per"></div>'+halaman(1)+'<div class="dr-tab dr-tab-kanan">'+kanan+'</div></div>'
       + intip(1)+'</div>'
       + '<div class="pilihan dr-alat">'+t('tteks','➕ Teks')+t('tfoto','➕ Foto')+t('tstiker','➕ Stiker')+t('kiri','↺')+t('kanan','↻')+t('kecil','➖')+t('besar','➕')
-      + t('foto','🖼️ Ganti foto')+t('judul','✏️ Judul')+t('buang','🗑️')+t('ulang','🔄 Data tracker')+t('simpan','💾 Simpan','simpan')+'</div>'
+      + t('gambar','🌟 Stiker gambar')+t('fkecil','A−')+t('fbesar','A+')+t('foto','🖼️ Ganti foto')+t('judul','✏️ Judul')+t('buang','🗑️')+t('ulang','🔄 Data tracker')+t('simpan','💾 Simpan','simpan')+'</div>'
       + '<p class="pudar" id="dr-status"></p><input type="file" id="dr-file" accept="image/*" hidden>';
     status(); muatFoto();
     $('#dr-file').onchange = unggah;
@@ -800,6 +812,75 @@ document.addEventListener("click", e => {
     buku.querySelectorAll('.it').forEach(function(x){ x.classList.toggle('on', x.dataset.item===id); });
   }
 
+    function ukur(it, w, s){
+    it.w = Math.max(5, Math.min(96, w));
+    it.s = Math.max(0.4, Math.min(4, s));
+  }
+
+  // tarik bulatan buat ubah ukuran
+  buku.addEventListener('pointerdown', function(e){
+    if (!e.target.closest('.tarik')) return;
+    e.preventDefault(); e.stopPropagation();
+    var el = e.target.closest('.it'), lebar = el.parentElement.getBoundingClientRect().width;
+    var it = cari(el.dataset.item), w0 = it.w, s0 = it.s||1, x0 = e.clientX, y0 = e.clientY;
+    function jalan(ev){
+      var w = w0 + (ev.clientX-x0 + ev.clientY-y0)/2/lebar*100;
+      ukur(it, w, s0*w/w0);
+      el.style.width = it.w+'%';
+      el.style.setProperty('--s', it.s);
+      if (it.t==='stiker') el.style.fontSize = (it.w*0.8)+'cqw';
+    }
+    function lepas(){ removeEventListener('pointermove', jalan); removeEventListener('pointerup', lepas); removeEventListener('pointercancel', lepas); status(); }
+    addEventListener('pointermove', jalan); addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas);
+  }, true);
+
+  // stiker gambar
+  function tempel(file){
+    if (!file) return;
+    var hari = pilih, img = new Image();
+    ubahDraf();
+    img.onerror = function(){ alert('Gambarnya nggak bisa dibaca.'); };
+    img.onload = function(){
+      var s = Math.min(1, 600/Math.max(img.width,img.height)), k = document.createElement('canvas');
+      k.width = img.width*s; k.height = img.height*s;
+      k.getContext('2d').drawImage(img,0,0,k.width,k.height);
+      URL.revokeObjectURL(img.src);
+      k.toBlob(async function(blob){
+        var sesi = (await sb.auth.getSession()).data.session;
+        if (!sesi) return;
+        var path = sesi.user.id+'/'+Date.now()+'.png';
+        var hasil = await sb.storage.from('foto').upload(path, blob, {contentType:'image/png'});
+        if (hasil.error) return alert('Gagal upload: '+hasil.error.message);
+        if (!draf[hari]) return;
+        var id = 'n'+Date.now().toString(36);
+        draf[hari].push({id:id, t:'gambar', foto:path, hal:1, x:35, y:35, w:30, r:0});
+        aktif = id; gambar();
+      }, 'image/png');
+    };
+    img.src = URL.createObjectURL(file);
+  }
+  document.addEventListener('paste', function(e){
+    if ($('#aplikasi').hidden || $('#buku').hidden) return;
+    var g = Array.from(e.clipboardData.items).find(function(i){return i.type.startsWith('image/')});
+    if (g) { e.preventDefault(); tempel(g.getAsFile()); }
+  });
+  var pilihGambar = document.createElement('input');
+  pilihGambar.type = 'file'; pilihGambar.accept = 'image/*';
+  pilihGambar.onchange = function(){ tempel(pilihGambar.files[0]); pilihGambar.value = ''; };
+
+  // tombol tambahan
+  buku.addEventListener('click', function(e){
+    var el = e.target.closest('[data-bk]'), aksi = el && el.dataset.bk;
+    if (!['gambar','fkecil','fbesar','kecil','besar'].includes(aksi)) return;
+    e.stopPropagation();
+    if (aksi==='gambar') return pilihGambar.click();
+    if (!aktif || !daftar().some(function(i){return i.id===aktif})) return alert('Klik dulu benda yang mau diubah ya.');
+    var it = cari(aktif), f = (aksi==='besar'||aksi==='fbesar') ? 1.15 : 1/1.15;
+    var ikutLebar = aksi==='kecil' || aksi==='besar' || it.t==='stiker' || it.t==='gambar';
+    ukur(it, ikutLebar ? it.w*f : it.w, (it.s||1)*f);
+    gambar();
+  }, true);
+  buku.addEventListener('click', function(e){}, false);
   // geser-geser
   buku.addEventListener('pointerdown', function(e){
     var el = e.target.closest('.it');
