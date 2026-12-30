@@ -966,5 +966,41 @@ document.addEventListener("click", e => {
 })();
 </script>
 <!-- BUKU DIARY selesai -->
+<!-- UNDUH PDF mulai -->
+<style>
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff!important;min-height:0!important}
+  #wp,.samping,#kepala,#pilih-hari,#status,.dr-alat,#dr-status,.dr-intip,.dr-tab,.tarik,.pegang{display:none!important}
+  #aplikasi{display:block!important;min-height:0!important;padding:0!important}
+  .isi{display:block!important;padding:0!important;background:none!important}
+  .dr-luar{display:block!important}
+  .dr{display:grid!important;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)!important;width:250mm;margin:0 auto;padding:10px!important;break-inside:avoid}
+  .dr-per{height:auto!important;background-image:repeating-linear-gradient(transparent 0 10px,#333 10px 14px,transparent 14px 18px,#333 18px 22px,transparent 22px 34px)!important}
+  .it{outline:none!important}
+  .it:has(.kosong){display:none!important}
+  textarea::placeholder{color:transparent}
+}
+</style>
+<script>
+(function(){
+  var bukuLama = gambarBuku;
+  gambarBuku = function(){
+    bukuLama();
+    $('#buku .dr-alat').insertAdjacentHTML('beforeend', '<button type="button" data-unduh="1">📄 Unduh PDF</button>');
+  };
+  gambarBuku();
+
+  var judulAsli = document.title;
+  $('#buku').addEventListener('click', function(e){
+    if (!e.target.closest('[data-unduh]')) return;
+    document.title = 'Buku ' + pilih;   // jadi nama file PDF
+    window.print();
+  });
+  addEventListener('afterprint', function(){ document.title = judulAsli; });
+})();
+</script>
+<!-- UNDUH PDF selesai -->
 </body>
 </html>
